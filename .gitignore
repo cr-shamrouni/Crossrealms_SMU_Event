@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env
+*.key
+
+# Files the Workshop 2 notebook writes when it runs
+workshop-2-agents/tools.py
+workshop-2-agents/models.py
+workshop-2-agents/rules.py
+workshop-2-agents/pipeline.py
+workshop-2-agents/main.py
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
