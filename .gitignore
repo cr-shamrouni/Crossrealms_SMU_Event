@@ -1,25 +1,26 @@
+# Earlier master-class material (October 2026), kept locally only
+legacy/
+
 # Python
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 
-# Jupyter
+# Jupyter and tests
 .ipynb_checkpoints/
+.pytest_cache/
 
 # Secrets
 .env
 *.key
-
-# Files the Workshop 2 notebook writes when it runs
-workshop-2-agents/tools.py
-workshop-2-agents/models.py
-workshop-2-agents/rules.py
-workshop-2-agents/pipeline.py
-workshop-2-agents/main.py
 
 # Editors and OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Workshop 3
+.streamlit/secrets.toml
+workshop-3-trustworthy-rag/data/replay/*.tmp

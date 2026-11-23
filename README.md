@@ -1,83 +1,70 @@
-# Cybersecurity + AI Master Class
+# Building Trustworthy RAG Assistants for Security Teams
 
-Workshop material for the master class delivered by **CrossRealms International**
-with South Mediterranean University (SMU), Tunis, on **Saturday 24 October 2026**.
+**Retrieval, guardrails, and evaluation** · A hands-on lab by **CrossRealms International**,
+led by Shady Hamrouny, AI Engineer.
 
-Most AI workshops show a model working. These two show one failing, and then fix it
-with ordinary code. The idea that runs through both sessions:
+A retrieval-augmented generation (RAG) assistant for a security operations centre (SOC)
+analyst, built twice: once with nothing around the model, and once with a **harness**, the
+code that decides what the model sees, what it may do, what it remembers, and whether its
+answer is allowed out. Same model, same documents, same tools, same prompt. Every difference
+you see is the harness.
 
 > An AI system is only as good as the parts of it that are not AI.
 
----
-
 ## What is inside
 
-| Folder | Session | Format | Laptop |
-|---|---|---|---|
-| [`workshop-1-rag/`](workshop-1-rag/) | **Teaching a model your own knowledge.** Build a retrieval assistant, watch it invent an answer, then stop it with a threshold you choose. | Hands-on | Required |
-| [`workshop-2-agents/`](workshop-2-agents/) | **Agents, and the rules that keep them predictable.** An alert-triage agent where the model explains and the code decides. | Live demonstration and group exercise | Optional |
+Everything lives in [`workshop-3-trustworthy-rag/`](workshop-3-trustworthy-rag/):
 
-Each workshop folder follows the same layout:
+| Path | What it is |
+|---|---|
+| `trustworthy_rag.ipynb` | The lab notebook, in five parts. Start here. |
+| `app.py` | Side-by-side demo: the naive and the harnessed agent on the same question |
+| `harness/` | The harness, one folder per component (retrieval, context, tools, memory, guardrails, evaluation, tracing) |
+| `slides/` | The presentation. Open `slides/index.html` in a browser; it works offline. |
+| `data/` | The document set, the labelled questions, and a frozen threat list |
+| `tests/` | Offline tests. No key and no network needed. |
 
-```
-workshop-N-<topic>/
-├── README.md            what the session covers and how to run it
-├── session*.ipynb       the workshop notebook
-├── requirements.txt     libraries, for running outside Colab
-└── slides/              the session slides
-```
+Full instructions are in the [workshop README](workshop-3-trustworthy-rag/README.md).
 
 ## Getting started
 
-**In the browser (recommended, nothing to install)**
+**In the browser (recommended):** open the notebook in [Google Colab](https://colab.research.google.com)
+(File → Open notebook → GitHub), and paste a free key from
+[console.groq.com/keys](https://console.groq.com/keys) when the notebook asks. Without a key,
+the notebook uses an offline stand-in model.
 
-1. Open [Google Colab](https://colab.research.google.com), then **File → Open notebook → GitHub**.
-2. Paste this repository's URL and pick the notebook for your session.
-3. Create a free API key at [console.groq.com](https://console.groq.com/keys) and paste
-   it into the setup cell when the notebook asks.
-
-**On your own machine** (Python 3.10 or later)
+**On your own machine** (Python 3.10 or later):
 
 ```bash
-cd workshop-1-rag                  # or workshop-2-agents
+cd workshop-3-trustworthy-rag
 python -m venv .venv
-.venv\Scripts\activate             # Windows. On macOS or Linux: source .venv/bin/activate
+.venv\Scripts\activate             # macOS or Linux: source .venv/bin/activate
 pip install -r requirements.txt jupyter
-jupyter notebook
+jupyter notebook trustworthy_rag.ipynb
 ```
 
 Keep your API key to yourself. Never commit a notebook with the key still in it.
 
-## The day
+## Data and safety
 
-| Time | Session | Led by |
-|---|---|---|
-| 9:00 – 10:00 am | Welcome and opening talk | Usama Houila, Chief Executive Officer |
-| 10:00 am – 12:00 pm | Workshop 1: retrieval (hands-on) | Shady Hamrouny |
-| 12:00 – 12:50 pm | Buffet break and networking | |
-| 12:50 – 2:50 pm | Workshop 2: agents (demonstration) | Sadok Barbouche |
-| 2:50 – 3:00 pm | Closing words and group photo | |
+- **No client or company data.** The documents are short public-style runbooks and invented
+  case notes written for this lab.
+- **All IP addresses come from ranges reserved for documentation** (`192.0.2.0/24`,
+  `198.51.100.0/24`, `203.0.113.0/24`) and all email domains are `example.com`. The threat
+  list is synthetic.
 
 ## Glossary
 
 | Term | Meaning |
 |---|---|
-| **SOC** | Security Operations Centre: the team that watches alerts and decides which ones matter. |
-| **RAG** | Retrieval-Augmented Generation: find your relevant documents first, then let the model answer using only those. |
-| **Agent** | A model that can call tools (functions) instead of only writing text. |
-| **MCP** | Model Context Protocol: a standard way to offer tools to a model, so each new system does not need a custom integration. |
-| **Embedding** | A list of numbers that represents a piece of text. Similar text gets similar numbers. |
-
-## Data and safety
-
-- **No client or company data.** All documents are public material or short case notes
-  written for this event. All example addresses use reserved documentation ranges
-  (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, `example.com`).
-- **Any address shown as "known bad" comes from a public threat feed and may be
-  genuinely hostile.** Look it up. Never connect to it.
-- Public sources used in the material: Splunk Security Content (Apache-2.0), GuardSight
-  playbook battle cards (MIT), PagerDuty incident response docs (Apache-2.0), MITRE
-  ATT&CK®, and the operators of the public reputation feeds.
+| **SOC** | Security Operations Centre: the team that watches alerts and decides which ones matter |
+| **RAG** | Retrieval-Augmented Generation: find the relevant documents first, then let the model answer using only those |
+| **Agent** | A model in a loop that can call tools (functions) instead of only writing text |
+| **Harness** | The code around a model that decides what it sees, what it may do, what it remembers, and whether its answer is allowed out |
+| **Context window** | Everything the model can see in one call. It remembers nothing else. |
+| **Prompt injection** | Text that tries to give the model instructions. *Indirect* injection arrives inside a document or tool result, not from the user. |
+| **Guardrail** | A check in code, before or after the model, that does not depend on the model's judgement |
+| **Golden set** | Questions whose correct outcomes a person decided in advance. Without them there is no score. |
 
 ---
 

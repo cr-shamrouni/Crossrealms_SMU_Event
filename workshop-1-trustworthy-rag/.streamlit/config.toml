@@ -1,0 +1,10 @@
+# CrossRealms brand: white background, Primary Blue accents, black text.
+[theme]
+base = "light"
+primaryColor = "#0863AA"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F7FB"
+textColor = "#000000"
+
+[browser]
+gatherUsageStats = false

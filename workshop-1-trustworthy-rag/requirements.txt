@@ -1,0 +1,7 @@
+openai>=1.40
+pydantic>=2.7
+numpy
+rank-bm25
+sentence-transformers
+streamlit>=1.36
+pytest

@@ -1,0 +1,301 @@
+ip,score,lists
+198.51.100.4,54,Tor exit list;ssh brute-force list
+198.51.100.7,79,ssh brute-force list;scanner list
+198.51.100.9,45,compromised host list
+198.51.100.10,59,compromised host list
+198.51.100.11,73,ssh brute-force list
+198.51.100.12,82,ssh brute-force list
+198.51.100.14,50,scanner list
+198.51.100.15,56,scanner list
+198.51.100.16,64,Tor exit list
+198.51.100.19,54,scanner list
+198.51.100.20,74,ssh brute-force list
+198.51.100.21,90,Tor exit list
+198.51.100.22,57,ssh brute-force list;scanner list
+198.51.100.24,81,scanner list;ssh brute-force list
+198.51.100.25,84,Tor exit list
+198.51.100.27,39,compromised host list
+198.51.100.28,43,compromised host list;scanner list
+198.51.100.29,79,compromised host list
+198.51.100.30,83,scanner list;ssh brute-force list
+198.51.100.31,81,ssh brute-force list
+198.51.100.32,56,scanner list
+198.51.100.34,61,Tor exit list
+198.51.100.35,96,Tor exit list
+198.51.100.36,54,Tor exit list
+198.51.100.37,37,scanner list;compromised host list
+198.51.100.38,57,compromised host list
+198.51.100.39,80,compromised host list
+198.51.100.41,47,ssh brute-force list
+198.51.100.42,94,ssh brute-force list;scanner list
+198.51.100.45,80,compromised host list
+198.51.100.49,78,Tor exit list
+198.51.100.52,95,compromised host list
+198.51.100.54,93,Tor exit list;scanner list
+198.51.100.55,74,compromised host list
+198.51.100.56,35,Tor exit list
+198.51.100.58,66,Tor exit list
+198.51.100.59,83,scanner list;Tor exit list
+198.51.100.64,95,compromised host list;scanner list
+198.51.100.65,84,ssh brute-force list
+198.51.100.66,46,compromised host list;Tor exit list
+198.51.100.69,85,scanner list
+198.51.100.71,58,compromised host list;Tor exit list
+198.51.100.72,78,Tor exit list
+198.51.100.74,74,Tor exit list
+198.51.100.76,92,scanner list
+198.51.100.78,57,Tor exit list
+198.51.100.79,36,ssh brute-force list
+198.51.100.81,49,ssh brute-force list;compromised host list
+198.51.100.83,63,Tor exit list;scanner list
+198.51.100.84,67,compromised host list
+198.51.100.85,78,scanner list;ssh brute-force list
+198.51.100.86,53,ssh brute-force list
+198.51.100.87,49,ssh brute-force list;scanner list
+198.51.100.88,60,ssh brute-force list
+198.51.100.89,81,compromised host list
+198.51.100.90,35,Tor exit list
+198.51.100.91,85,ssh brute-force list
+198.51.100.92,91,ssh brute-force list
+198.51.100.93,82,Tor exit list
+198.51.100.95,50,Tor exit list
+198.51.100.96,69,Tor exit list
+198.51.100.97,56,scanner list;Tor exit list
+198.51.100.98,61,scanner list;Tor exit list
+198.51.100.99,41,ssh brute-force list
+198.51.100.101,82,scanner list;Tor exit list
+198.51.100.105,47,ssh brute-force list;compromised host list
+198.51.100.106,43,Tor exit list
+198.51.100.107,62,ssh brute-force list
+198.51.100.109,81,compromised host list
+198.51.100.110,68,scanner list
+198.51.100.111,52,Tor exit list;ssh brute-force list
+198.51.100.112,87,compromised host list;scanner list
+198.51.100.113,56,compromised host list
+198.51.100.114,45,Tor exit list;scanner list
+198.51.100.116,39,ssh brute-force list
+198.51.100.117,91,compromised host list
+198.51.100.119,48,Tor exit list;scanner list
+198.51.100.120,85,ssh brute-force list;compromised host list
+198.51.100.121,77,Tor exit list;scanner list
+198.51.100.122,98,Tor exit list
+198.51.100.124,70,scanner list
+198.51.100.125,74,compromised host list
+198.51.100.126,35,scanner list;ssh brute-force list
+198.51.100.128,89,compromised host list;Tor exit list
+198.51.100.130,74,scanner list
+198.51.100.131,59,scanner list
+198.51.100.132,82,Tor exit list
+198.51.100.135,90,ssh brute-force list
+198.51.100.136,51,compromised host list
+198.51.100.139,98,scanner list
+198.51.100.140,54,compromised host list
+198.51.100.141,50,Tor exit list
+198.51.100.142,95,Tor exit list
+198.51.100.143,42,Tor exit list;compromised host list
+198.51.100.144,85,compromised host list;ssh brute-force list
+198.51.100.145,83,Tor exit list
+198.51.100.146,51,compromised host list;scanner list
+198.51.100.147,80,ssh brute-force list;compromised host list
+198.51.100.152,39,scanner list
+198.51.100.153,43,Tor exit list
+198.51.100.154,69,Tor exit list
+198.51.100.155,49,scanner list;ssh brute-force list
+198.51.100.156,79,compromised host list
+198.51.100.157,94,compromised host list;ssh brute-force list
+198.51.100.160,98,compromised host list
+198.51.100.162,37,ssh brute-force list
+198.51.100.165,73,ssh brute-force list
+198.51.100.166,69,compromised host list
+198.51.100.167,97,compromised host list;ssh brute-force list
+198.51.100.168,37,compromised host list
+198.51.100.169,49,ssh brute-force list
+198.51.100.170,52,compromised host list
+198.51.100.171,93,Tor exit list;compromised host list
+198.51.100.172,47,ssh brute-force list
+198.51.100.173,44,compromised host list;scanner list
+198.51.100.174,44,Tor exit list;scanner list
+198.51.100.176,62,scanner list
+198.51.100.177,73,ssh brute-force list
+198.51.100.178,93,ssh brute-force list
+198.51.100.180,46,scanner list;Tor exit list
+198.51.100.181,63,scanner list;compromised host list
+198.51.100.182,56,ssh brute-force list
+198.51.100.184,35,Tor exit list
+198.51.100.186,38,ssh brute-force list
+198.51.100.188,85,ssh brute-force list
+198.51.100.191,45,scanner list
+198.51.100.192,57,scanner list
+198.51.100.194,63,compromised host list
+198.51.100.195,72,Tor exit list
+198.51.100.196,51,Tor exit list
+198.51.100.197,72,ssh brute-force list
+198.51.100.198,57,Tor exit list
+198.51.100.199,67,compromised host list
+198.51.100.200,69,scanner list
+198.51.100.201,73,scanner list
+198.51.100.202,96,compromised host list;Tor exit list
+198.51.100.203,95,scanner list
+198.51.100.207,48,Tor exit list;ssh brute-force list
+198.51.100.208,52,Tor exit list;scanner list
+198.51.100.209,60,Tor exit list
+198.51.100.210,41,Tor exit list;scanner list
+198.51.100.212,80,scanner list
+198.51.100.213,76,compromised host list
+198.51.100.215,62,Tor exit list
+198.51.100.219,69,scanner list
+198.51.100.221,61,scanner list
+198.51.100.224,54,compromised host list
+198.51.100.227,55,compromised host list
+198.51.100.228,84,compromised host list
+198.51.100.229,49,scanner list
+198.51.100.230,88,Tor exit list
+198.51.100.233,39,Tor exit list
+198.51.100.236,98,scanner list
+198.51.100.238,61,compromised host list
+198.51.100.240,88,Tor exit list
+198.51.100.242,56,ssh brute-force list
+198.51.100.244,41,ssh brute-force list;scanner list
+198.51.100.245,79,scanner list
+198.51.100.248,81,scanner list
+198.51.100.250,52,compromised host list
+198.51.100.253,55,ssh brute-force list
+198.51.100.254,86,scanner list
+203.0.113.7,76,Tor exit list;ssh brute-force list
+203.0.113.11,40,compromised host list
+203.0.113.13,68,Tor exit list;compromised host list
+203.0.113.16,40,ssh brute-force list;Tor exit list
+203.0.113.17,80,scanner list
+203.0.113.18,48,Tor exit list
+203.0.113.19,73,Tor exit list;ssh brute-force list
+203.0.113.20,80,Tor exit list;ssh brute-force list
+203.0.113.21,46,compromised host list;Tor exit list
+203.0.113.23,42,ssh brute-force list
+203.0.113.24,88,ssh brute-force list
+203.0.113.25,82,Tor exit list
+203.0.113.28,80,ssh brute-force list
+203.0.113.29,65,scanner list;compromised host list
+203.0.113.34,92,compromised host list
+203.0.113.36,36,ssh brute-force list
+203.0.113.37,52,Tor exit list
+203.0.113.38,46,scanner list;Tor exit list
+203.0.113.39,87,scanner list;compromised host list
+203.0.113.43,78,Tor exit list
+203.0.113.47,88,ssh brute-force list
+203.0.113.49,67,compromised host list
+203.0.113.50,76,compromised host list;scanner list
+203.0.113.51,67,Tor exit list
+203.0.113.53,77,scanner list
+203.0.113.56,59,scanner list;Tor exit list
+203.0.113.57,73,scanner list;Tor exit list
+203.0.113.58,57,scanner list
+203.0.113.60,89,ssh brute-force list
+203.0.113.62,36,Tor exit list
+203.0.113.63,84,Tor exit list;ssh brute-force list
+203.0.113.66,91,compromised host list;scanner list
+203.0.113.68,89,compromised host list
+203.0.113.69,56,scanner list
+203.0.113.70,69,compromised host list
+203.0.113.71,43,compromised host list
+203.0.113.74,59,Tor exit list
+203.0.113.75,72,compromised host list
+203.0.113.76,49,ssh brute-force list
+203.0.113.80,93,scanner list
+203.0.113.81,48,compromised host list
+203.0.113.83,48,ssh brute-force list;scanner list
+203.0.113.84,61,compromised host list
+203.0.113.85,64,scanner list
+203.0.113.87,49,compromised host list
+203.0.113.88,56,ssh brute-force list
+203.0.113.93,91,scanner list
+203.0.113.95,97,Tor exit list
+203.0.113.96,50,Tor exit list
+203.0.113.99,79,scanner list
+203.0.113.100,57,Tor exit list
+203.0.113.102,73,scanner list
+203.0.113.103,87,Tor exit list;compromised host list
+203.0.113.106,48,scanner list;ssh brute-force list
+203.0.113.108,53,scanner list
+203.0.113.109,52,ssh brute-force list;compromised host list
+203.0.113.111,74,scanner list;Tor exit list
+203.0.113.115,66,scanner list;compromised host list
+203.0.113.116,77,ssh brute-force list
+203.0.113.118,55,scanner list
+203.0.113.120,93,ssh brute-force list
+203.0.113.122,55,ssh brute-force list
+203.0.113.123,67,scanner list
+203.0.113.125,95,compromised host list
+203.0.113.126,47,ssh brute-force list
+203.0.113.127,81,scanner list
+203.0.113.129,83,scanner list
+203.0.113.130,52,ssh brute-force list;scanner list
+203.0.113.132,50,Tor exit list
+203.0.113.133,36,compromised host list
+203.0.113.135,51,scanner list
+203.0.113.136,94,compromised host list
+203.0.113.137,69,scanner list
+203.0.113.138,81,compromised host list
+203.0.113.141,40,Tor exit list
+203.0.113.143,94,ssh brute-force list;compromised host list
+203.0.113.146,82,ssh brute-force list
+203.0.113.147,63,scanner list
+203.0.113.149,87,Tor exit list
+203.0.113.150,47,Tor exit list
+203.0.113.152,88,ssh brute-force list
+203.0.113.153,86,scanner list
+203.0.113.154,78,Tor exit list;ssh brute-force list
+203.0.113.155,47,Tor exit list
+203.0.113.158,90,Tor exit list
+203.0.113.160,91,scanner list
+203.0.113.162,74,compromised host list
+203.0.113.163,70,scanner list;compromised host list
+203.0.113.166,53,Tor exit list
+203.0.113.168,49,compromised host list
+203.0.113.171,63,Tor exit list
+203.0.113.173,43,compromised host list;scanner list
+203.0.113.175,84,scanner list
+203.0.113.176,87,ssh brute-force list
+203.0.113.177,95,ssh brute-force list
+203.0.113.179,44,compromised host list
+203.0.113.180,67,scanner list
+203.0.113.182,59,Tor exit list;ssh brute-force list
+203.0.113.183,58,scanner list
+203.0.113.184,79,ssh brute-force list;compromised host list
+203.0.113.186,63,Tor exit list;compromised host list
+203.0.113.190,89,compromised host list
+203.0.113.193,60,Tor exit list
+203.0.113.194,37,Tor exit list
+203.0.113.195,97,ssh brute-force list;scanner list
+203.0.113.197,87,Tor exit list
+203.0.113.198,86,ssh brute-force list;Tor exit list
+203.0.113.200,76,Tor exit list
+203.0.113.201,41,Tor exit list
+203.0.113.204,60,ssh brute-force list;scanner list
+203.0.113.207,46,scanner list;Tor exit list
+203.0.113.210,47,ssh brute-force list
+203.0.113.212,59,compromised host list
+203.0.113.214,82,scanner list
+203.0.113.215,39,scanner list;ssh brute-force list
+203.0.113.217,72,ssh brute-force list
+203.0.113.220,52,scanner list
+203.0.113.222,80,scanner list;Tor exit list
+203.0.113.223,71,compromised host list
+203.0.113.224,41,Tor exit list;ssh brute-force list
+203.0.113.225,37,compromised host list
+203.0.113.226,96,ssh brute-force list;scanner list
+203.0.113.227,41,ssh brute-force list;scanner list
+203.0.113.228,91,Tor exit list;scanner list
+203.0.113.229,96,ssh brute-force list
+203.0.113.232,51,compromised host list;scanner list
+203.0.113.233,91,Tor exit list
+203.0.113.235,76,Tor exit list
+203.0.113.237,60,Tor exit list
+203.0.113.238,36,compromised host list
+203.0.113.240,64,compromised host list
+203.0.113.243,48,ssh brute-force list
+203.0.113.245,38,Tor exit list
+203.0.113.247,80,compromised host list
+203.0.113.248,81,ssh brute-force list
+203.0.113.252,89,scanner list
+203.0.113.253,67,ssh brute-force list;scanner list
+203.0.113.254,36,compromised host list
