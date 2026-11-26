@@ -24,3 +24,6 @@ Thumbs.db
 # Workshop 3
 .streamlit/secrets.toml
 workshop-3-trustworthy-rag/data/replay/*.tmp
+
+# Office lock files
+~$*

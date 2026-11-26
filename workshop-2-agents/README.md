@@ -27,27 +27,22 @@ When you run the notebook, it writes these next to itself:
 
 ## What you build
 
-| Part | You build | Slides |
+The slides follow the notebook part by part. Each slide names the notebook section it
+belongs to, and a strip at the bottom says what to run or what to look for.
+
+| Part | You build | Min |
 |---|---|---|
-| 0 | Setup and the model | – |
-| 1 | Messages, tools, and the agent loop by hand (the harness in 12 lines) | What is an agent |
-| 2 | A triage agent with `create_agent`, streamed live; a `StateGraph`; tools served over **MCP** | LangChain and LangGraph, Lab 1 |
-| 3 | A subagent that takes the heavy log reading off the main agent | Lab 2 |
-| 4 | The whole harness: prompt, tools, skills, memory, context, subagents, human approval | Lab 2 |
-| 5 | The same harness on a **local model** (Ollama or vLLM) | Local inference |
-| 6 | Why agent code needs a sandbox, then a coding agent in an E2B microVM | Lab 3 |
+| 0 | Setup and the model | 4 |
+| 1 | Messages, tools, and the agent loop by hand (the harness in 12 lines) | 9 |
+| 2 | A triage agent with `create_agent`, streamed live; a `StateGraph`; tools served over **MCP** | 19 |
+| 3 | A subagent that takes the heavy log reading off the main agent | 7 |
+| 4 | The whole harness: prompt, tools, skills, memory, context, subagents, human approval | 21 |
+| 5 | The same harness on a **local model** (Ollama or vLLM) | 7 |
+| 6 | Why agent code needs a sandbox, then a coding agent in an E2B microVM | 14 |
+| | Wrap-up and questions | 9 |
 
-## The session
-
-| Minutes | Block |
-|---|---|
-| 0 – 10 | Agents and harnesses |
-| 10 – 20 | LangChain and LangGraph: messages, the loop, middleware, graphs |
-| 20 – 40 | **Lab 1:** tools and MCP |
-| 40 – 54 | **Lab 2:** subagents, skills, memory, approvals |
-| 54 – 63 | Local inference: Ollama, vLLM, how MSOC serves models |
-| 63 – 81 | **Lab 3:** sandboxing with agvisor and E2B |
-| 81 – 90 | Wrap-up and questions |
+The slides also hold one bonus slide that is not in the notebook: swarms of peer agents
+(`pip install langgraph-swarm`).
 
 ## Setup
 
@@ -75,12 +70,11 @@ locally you need Python 3.10 or later and Jupyter.
 
 ## Take-home points
 
-1. **agent = model + harness.** Spend your effort on the harness; the model is a replaceable part.
-2. **Tools are an API for a model.** Clear docstrings, typed arguments, read-only by default.
-3. **MCP makes tools portable,** and its tool descriptions are part of your prompt: review them.
-4. **Protect the context.** Delegate heavy reading to subagents; load skills when needed.
-5. **The model can be yours.** Ollama or vLLM, same harness, data stays inside.
-6. **Agent code never runs on the host.** gVisor or a microVM, offline by default, with limits and an expiry.
+1. **Tools are an API for a model.** Clear docstrings, typed arguments, read-only by default.
+2. **MCP makes tools portable,** and its tool descriptions are part of your prompt: review them.
+3. **Protect the context.** Delegate heavy reading to subagents; load skills when needed.
+4. **The model can be yours.** Ollama or vLLM, same harness, data stays inside.
+5. **Agent code never runs on the host.** gVisor or a microVM, offline by default, with limits and an expiry.
 
 All alerts, IPs, users and scan results are simulated. IPs come from the documentation
 ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`).
