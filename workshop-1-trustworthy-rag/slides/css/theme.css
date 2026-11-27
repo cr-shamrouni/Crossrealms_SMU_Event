@@ -1,0 +1,193 @@
+/* CrossRealms International deck theme for Reveal.js (1920x1080 design size). */
+
+@font-face { font-family: "Poppins"; font-weight: 400; font-style: normal; font-display: block; src: url("../vendor/fonts/poppins-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 500; font-style: normal; font-display: block; src: url("../vendor/fonts/poppins-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 600; font-style: normal; font-display: block; src: url("../vendor/fonts/poppins-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-weight: 700; font-style: normal; font-display: block; src: url("../vendor/fonts/poppins-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --blue: #0863AA;
+  --dark: #12253E;
+  --light: #66B5F2;
+  --gray: #CBCBCB;
+  --orange: #F2A654;
+  --black: #000000;
+  --white: #FFFFFF;
+  --blue-t1: rgba(8, 99, 170, 0.07);
+  --blue-t2: rgba(8, 99, 170, 0.16);
+  --orange-t1: rgba(242, 166, 84, 0.22);
+  --mono: Consolas, "Cascadia Mono", ui-monospace, Menlo, monospace;
+
+  --r-background-color: #FFFFFF;
+  --r-main-font: "Poppins", Arial, sans-serif;
+  --r-main-font-size: 32px;
+  --r-main-color: #000000;
+  --r-heading-font: "Poppins", Arial, sans-serif;
+  --r-heading-color: #0863AA;
+  --r-link-color: #0863AA;
+  --r-selection-background-color: #66B5F2;
+  --r-code-font: Consolas, "Cascadia Mono", ui-monospace, Menlo, monospace;
+}
+
+/* ---------- Base ---------- */
+.reveal { font-family: var(--r-main-font); font-size: var(--r-main-font-size); font-weight: 400; color: var(--black); }
+.reveal .slides { text-align: left; }
+.reveal .slides section { box-sizing: border-box; height: 1080px; padding: 64px 120px 96px; line-height: 1.4; }
+.reveal h1, .reveal h2, .reveal h3 { font-family: var(--r-heading-font); color: var(--blue); font-weight: 700; text-transform: none; letter-spacing: -0.01em; line-height: 1.15; margin: 0; }
+.reveal h1 { font-size: 88px; }
+.reveal h2 { font-size: 60px; }
+.reveal h3 { font-size: 40px; }
+.reveal p { margin: 0; line-height: 1.45; }
+.reveal strong, .reveal b, .reveal em { font-weight: 500; font-style: normal; }
+.reveal .kicker { font-size: 26px; font-weight: 500; color: var(--dark); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px; }
+.reveal .sub { font-size: 30px; margin-top: 16px; max-width: 1500px; }
+.reveal .tiny { font-size: 22px; color: #3a3a3a; }
+.reveal .blue { color: var(--blue); }
+.reveal .mono { font-family: var(--mono); }
+.reveal .stage { position: relative; margin-top: 36px; }
+.reveal .stage > svg { display: block; width: 1680px; height: auto; overflow: visible; }
+
+/* Logo and slide number */
+.reveal .logo-small { position: absolute; right: 64px; bottom: 40px; height: 44px; width: auto; margin: 0; }
+.reveal .slide-number { left: 120px; right: auto; bottom: 46px; background: none; color: #5c5c5c; font-size: 20px; font-family: var(--r-main-font); padding: 0; }
+.reveal .slide-number a { color: inherit; text-decoration: none; }
+.reveal section.dark ~ .slide-number { color: var(--gray); }
+.reveal .controls { color: var(--blue); }
+
+/* Fragment "steps" drive GSAP timelines; they are invisible on their own. */
+.reveal .anim-step { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Elements hidden until a timeline reveals them. */
+.reveal .h { opacity: 0; visibility: hidden; }
+
+/* ---------- Dark slides (title, dividers, closing) ---------- */
+.reveal section.dark { color: var(--white); }
+.reveal section.dark h1, .reveal section.dark h2 { color: var(--white); }
+.reveal section.dark .meta { color: var(--gray); }
+
+.reveal .title-slide { display: flex !important; flex-direction: column; justify-content: center; padding: 0 160px !important; }
+.reveal .title-slide .logo-large { height: 120px; width: auto; margin: 0 0 88px; align-self: flex-start; }
+.reveal .title-slide h1 { font-size: 80px; max-width: 1500px; }
+.reveal .title-slide .subtitle { font-size: 40px; font-weight: 500; color: var(--light); margin-top: 32px; }
+.reveal .title-slide .meta { font-size: 30px; margin-top: 72px; line-height: 1.6; }
+
+.reveal .divider { display: flex !important; flex-direction: column; justify-content: center; padding: 0 160px !important; }
+.reveal .divider .num { font-size: 160px; font-weight: 700; color: var(--light); line-height: 1; }
+.reveal .divider h2 { font-size: 96px; margin-top: 24px; }
+.reveal .divider .meta { font-size: 34px; margin-top: 28px; max-width: 1300px; }
+
+/* ---------- Quote slides ---------- */
+.reveal .quote-slide { display: flex !important; flex-direction: column; justify-content: center; padding: 0 160px !important; }
+.reveal .quote-slide .q { font-size: 84px; font-weight: 700; color: var(--black); line-height: 1.2; max-width: 1520px; }
+.reveal .quote-slide .q .w { display: inline-block; }
+.reveal .quote-slide .q .em { color: var(--blue); }
+.reveal .quote-slide .after { font-size: 36px; margin-top: 56px; max-width: 1400px; }
+
+/* ---------- Chat mock (slide 2) ---------- */
+.reveal .chat { width: 1180px; margin-top: 40px; display: flex; flex-direction: column; gap: 22px; position: relative; }
+.reveal .bubble { border-radius: 18px; padding: 22px 30px; font-size: 30px; line-height: 1.45; }
+.reveal .bubble.user { align-self: flex-end; background: var(--blue); color: var(--white); max-width: 880px; }
+.reveal .bubble.bot { border: 2px solid var(--gray); background: var(--white); max-width: 1080px; }
+.reveal .bubble .who { font-size: 22px; font-weight: 500; margin-bottom: 6px; opacity: 0.85; }
+.reveal .bubble.bot ol { margin: 6px 0 0 1.1em; padding: 0; }
+.reveal .bubble.bot li { margin: 4px 0; }
+.reveal .bubble .conf { margin-top: 10px; font-weight: 500; }
+.reveal .stamp { position: absolute; right: -380px; top: 300px; border: 5px solid var(--orange); color: var(--black); background: var(--orange-t1); border-radius: 12px; padding: 18px 28px; font-size: 36px; font-weight: 700; transform: rotate(-6deg); line-height: 1.2; }
+.reveal .stamp small { display: block; font-size: 24px; font-weight: 500; margin-top: 6px; }
+.reveal .callout { margin-top: 30px; font-size: 30px; }
+
+/* ---------- Tables ---------- */
+.reveal table.grid { border-collapse: collapse; font-size: 27px; margin-top: 28px; width: 1680px; }
+.reveal table.grid th { text-align: left; font-weight: 600; color: var(--blue); border-bottom: 3px solid var(--blue); padding: 10px 16px; font-size: 24px; text-transform: uppercase; letter-spacing: 0.04em; }
+.reveal table.grid td { border-bottom: 2px solid var(--gray); padding: 11px 16px; vertical-align: top; line-height: 1.3; }
+.reveal table.grid td.n { font-weight: 600; color: var(--blue); width: 48px; }
+.reveal .tag-naive { display: inline-block; border-left: 8px solid var(--orange); padding-left: 12px; }
+.reveal .tag-harn { display: inline-block; border-left: 8px solid var(--blue); padding-left: 12px; }
+.reveal .pill { display: inline-block; border-radius: 999px; padding: 6px 22px; font-size: 26px; font-weight: 500; }
+.reveal .pill.naive { background: var(--orange-t1); border: 3px solid var(--orange); }
+.reveal .pill.harn { background: var(--blue); color: var(--white); border: 3px solid var(--blue); }
+
+/* ---------- Lab slides ---------- */
+.reveal .lab { display: grid !important; grid-template-columns: 400px 1fr; column-gap: 60px; align-items: center; padding-top: 0 !important; padding-bottom: 0 !important; }
+.reveal .lab .bignum { font-size: 360px; font-weight: 700; color: var(--blue); line-height: 0.9; }
+.reveal .lab .labword { font-size: 48px; font-weight: 600; color: var(--dark); letter-spacing: 0.08em; text-transform: uppercase; }
+.reveal .lab h2 { font-size: 64px; margin-bottom: 36px; }
+.reveal .lab dl { display: grid; grid-template-columns: 240px 1fr; row-gap: 22px; column-gap: 28px; margin: 0; font-size: 30px; }
+.reveal .lab dt { font-weight: 500; color: var(--blue); }
+.reveal .lab dd { margin: 0; line-height: 1.35; }
+.reveal .lab code, .reveal .inline-code { font-family: var(--mono); background: var(--blue-t1); padding: 2px 10px; border-radius: 6px; font-size: 0.92em; }
+.reveal .lab .timer { margin-top: 40px; width: 900px; }
+
+/* ---------- Code slides ---------- */
+.reveal pre { position: relative; width: 100%; box-shadow: none; margin: 30px 0 0; font-size: 30px; line-height: 1.45; }
+.reveal pre code { display: block; overflow: hidden; white-space: pre; box-sizing: border-box; font-family: var(--mono); background: #EEF4F9; color: var(--black); border-left: 6px solid var(--blue); border-radius: 0 10px 10px 0; padding: 26px 36px; max-height: 780px; }
+.reveal pre.naive code { border-left-color: var(--orange); }
+.reveal .hljs-keyword, .reveal .hljs-built_in, .reveal .hljs-literal { color: var(--blue); font-weight: 600; }
+.reveal .hljs-title, .reveal .hljs-title.function_, .reveal .hljs-title.class_ { color: var(--dark); font-weight: 600; }
+.reveal .hljs-string, .reveal .hljs-subst { color: #0b4f86; }
+.reveal .hljs-number { color: var(--blue); }
+.reveal .hljs-comment { color: #5f5f5f; }
+.reveal .hljs-params, .reveal .hljs-attr, .reveal .hljs-variable { color: var(--black); }
+.reveal .hljs.has-highlights tr:not(.highlight-line) { opacity: 0.3; }
+.reveal .hljs-ln-numbers { color: #8a8a8a; padding-right: 22px !important; }
+.reveal .code-note { font-size: 28px; margin-top: 26px; max-width: 1600px; }
+.reveal .code-label { display: inline-block; font-size: 24px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 24px; padding: 4px 16px; border-radius: 6px; }
+.reveal .code-label.naive { background: var(--orange-t1); border: 2px solid var(--orange); }
+.reveal .code-label.harn { background: var(--blue); color: var(--white); }
+
+/* ---------- Checklist ---------- */
+.reveal .cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 96px; margin-top: 44px; }
+.reveal .cols h3 { font-size: 32px; color: var(--dark); margin-bottom: 18px; font-weight: 600; }
+.reveal .check-list { list-style: none; margin: 0; padding: 0; }
+.reveal .check-list li { display: flex; align-items: center; gap: 22px; font-size: 30px; padding: 16px 0; border-bottom: 2px solid var(--gray); }
+.reveal .check-list .box { flex: 0 0 44px; height: 44px; border: 3px solid var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.reveal .check-list .box svg { width: 34px; height: 34px; color: var(--white); }
+.reveal .check-list .box .fill { position: absolute; }
+
+/* ---------- SVG diagram vocabulary ---------- */
+.reveal svg text { white-space: pre; font-family: "Poppins", Arial, sans-serif; font-size: 28px; fill: var(--black); }
+.reveal svg text.s { font-size: 24px; }
+.reveal svg text.m { font-family: var(--mono); font-size: 24px; }
+.reveal svg text.ml { font-family: var(--mono); font-size: 28px; }
+.reveal svg text.b { font-weight: 600; }
+.reveal svg text.md { font-weight: 500; }
+.reveal svg text.w { fill: var(--white); }
+.reveal svg text.bl { fill: var(--blue); }
+.reveal svg text.dk { fill: var(--dark); }
+.reveal svg text.g { fill: #5c5c5c; }
+.reveal svg text.c { text-anchor: middle; }
+.reveal svg text.e { text-anchor: end; }
+.reveal svg .box { fill: var(--white); stroke: var(--gray); stroke-width: 2; }
+.reveal svg .box-b { fill: var(--white); stroke: var(--blue); stroke-width: 3; }
+.reveal svg .box-t { fill: var(--blue-t1); stroke: var(--blue); stroke-width: 2; }
+.reveal svg .box-o { fill: var(--orange-t1); stroke: var(--orange); stroke-width: 3; }
+.reveal svg .fill-b { fill: var(--blue); }
+.reveal svg .fill-d { fill: var(--dark); }
+.reveal svg .fill-l { fill: var(--light); }
+.reveal svg .fill-g { fill: var(--gray); }
+.reveal svg .fill-o { fill: var(--orange); }
+.reveal svg .fill-t { fill: var(--blue-t2); }
+.reveal svg .ln { stroke: var(--gray); stroke-width: 2; fill: none; }
+.reveal svg .ln-b { stroke: var(--blue); stroke-width: 3; fill: none; }
+.reveal svg .ln-o { stroke: var(--orange); stroke-width: 4; fill: none; }
+.reveal svg .ln-d { stroke: var(--gray); stroke-width: 2; stroke-dasharray: 8 8; fill: none; }
+.ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal .slides section, .reveal .slide-background { transition: none !important; }
+}
+
+/* ---------- Print (?print-pdf) ---------- */
+html.reveal-print .reveal .slides section, html.print-pdf .reveal .slides section { height: 1080px !important; min-height: 1080px; }
+
+/* Inline marks need a box so GSAP can scale them. */
+.reveal .mk, .reveal td > span.tiny { display: inline-block; }
+.reveal .mk { margin-right: 12px; vertical-align: middle; }
+html.reveal-print .reveal .slides .pdf-page section { padding: 64px 120px 96px !important; }
+html.reveal-print .reveal .slides .pdf-page section.title-slide,
+html.reveal-print .reveal .slides .pdf-page section.divider,
+html.reveal-print .reveal .slides .pdf-page section.quote-slide { display: flex !important; padding: 0 160px !important; }
+html.reveal-print .reveal .slides .pdf-page section.lab { display: grid !important; padding: 0 120px !important; }
+
+/* Divider label: names the block (Concepts, The lab, Beyond the lab) without a number that could be confused with the lab's Parts. */
+.reveal .divider .div-label { font-size: 40px; font-weight: 600; color: var(--light); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 28px; }
