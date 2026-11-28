@@ -1,1 +1,4 @@
-"""Model clients. All implement chat(messages, tools) -> Reply: live (Groq), replay, and offline."""
+"""The model, as a LangChain chat model.
+
+models.py     live_model(): ChatGroq for a Groq key, ChatOpenAI (OpenRouter) for an sk-or- key
+"""

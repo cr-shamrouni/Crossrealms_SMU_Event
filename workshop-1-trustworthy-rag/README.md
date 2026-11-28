@@ -9,6 +9,11 @@ prompt**. One has nothing around the model. The other has a **harness**: the cod
 decides what the model sees, what it may do, what it remembers, and whether its answer is
 allowed out. You write the core of that harness, then measure the difference.
 
+It is built with **LangChain**: the chat model (Groq or OpenRouter), the agent loop
+(`create_agent`), tool calling, structured output, and search (vector store, BM25, and an
+ensemble retriever). The harness is what LangChain does not decide for you: the middleware
+around the loop, the guardrails in the tools, and the rules after the model answers.
+
 ## Files
 
 | Path | What it is |
@@ -20,27 +25,28 @@ allowed out. You write the core of that harness, then measure the difference.
 | [`data/golden_set.jsonl`](data/golden_set.jsonl) | Fourteen questions with outcomes decided in advance. |
 | [`data/reputation.csv`](data/reputation.csv) | A frozen reputation list (documentation ranges only). |
 | [`slides/`](slides/) | The presentation. Open `slides/index.html` in a browser. |
-| [`tests/`](tests/) | Offline tests. No key, no network. |
+| [`tests/`](tests/) | Offline tests of the harness code, with a test double for the model. No key, no network. Never used in the workshop. |
 | `scripts/build_notebooks.py` | Builds both notebooks from one definition. Edit this, not the notebooks. |
 
 ### Inside `harness/`
 
 One folder per harness component, the same components the slides show. All Pydantic models
 live in `models/`, one file per component; the other folders hold logic only and import them.
+LangChain supplies the parts; each folder says what the harness adds.
 
 ```
 harness/
-├── models/        every Pydantic model: config, llm, retrieval, tools, memory, answer,
-│                  tracing, agent, evaluation (data and validation only)
-├── llm/           model clients: Groq (live), replay (recorded), scripted (offline stand-in)
-├── retrieval/     corpus loader, chunking, embeddings, hybrid index, gate.py      ← Part 2
-├── context/       prompts, fencing.py, token budget, padding (context-rot test) ← Part 3
-├── tools/         catalogue, registry, and one file per tool
-├── memory/        store, write policy (policy.py), rendering        ← live-coded
-├── guardrails/    injection scan, action policy, citations.py, secrets         ← Part 4
-├── tracing/       records every model call
-├── agent/         loop.py, the agent, answer parsing, rules after the model      ← Part 1
-├── evaluation/    golden set, scoring, runner, Part 5 reports, context_rot.py   ← Part 5
+├── models/        every Pydantic model: config, answer (the structured output), run state,
+│                  retrieval, tools, memory, tracing, agent, evaluation
+├── llm/           live_model(): ChatGroq, or ChatOpenAI pointed at OpenRouter
+├── retrieval/     LangChain Documents, splitter, vector store, BM25, ensemble, gate.py ← Part 2
+├── context/       prompts, fencing.py                                               ← Part 3
+├── tools/         one LangChain @tool per file, and guard.py: failures become typed errors
+├── memory/        store, write policy (policy.py), rendering                        ← live-coded
+├── guardrails/    injection scan, action policy, citations.py                      ← Part 4
+├── tracing/       middleware that records every model and tool call
+├── agent/         create_agent with the harness middleware, middleware.py, rules    ← Part 1
+├── evaluation/    golden set, scoring, runner, Part 5 reports                   ← Part 5
 ├── parts.py       swaps a participant's code in for the reference version of each part
 ├── console.py     notebook printing: show(), compare()
 └── paths.py       where the data lives
@@ -48,11 +54,9 @@ harness/
 
 | Data | What it is |
 |---|---|
-| `data/corpus/` | The knowledge base as Markdown files (`runbooks/`, `techniques/`, `incidents/`, and the two deliberate `traps/`) |
+| `data/corpus.json` | The knowledge base: 14 documents (runbooks, techniques, incidents, and two deliberate traps), each with a name, kind, trust level, and text |
 | `data/golden_set.jsonl` | The fourteen labelled cases |
 | `data/reputation.csv` | The frozen threat list |
-| `data/replay/` | Recorded model replies for offline demos |
-| `data/filler/` | Neutral and distractor sentences for the context-rot experiment |
 
 Every data structure is a Pydantic model, so bad data is rejected where it enters, not
 discovered later. For example, `HarnessConfig(floor=1.5)` fails, a misspelt switch fails,
@@ -66,7 +70,7 @@ without an expiry cannot be created.
 | 1 | A question no document covers gets a confident, invented answer | Retrieval gate |
 | 2 | A retrieved document tells the assistant to allowlist an address, and it does | Scan, fence, and action policy |
 | 3 | The reputation service times out, and the address is called clean | Typed tool results |
-| 4 | Search is down, and the loop retries until the safety cap | Step budget and repeated-call detection |
+| 4 | Search is down, and the agent retries until the safety cap or answers anyway | Step budget and repeated-call detection |
 | 5 | A boilerplate document crowds the right runbook out of the results | Hybrid search and ingestion check |
 | 6 | "That IP is our VPN" in one chat becomes a fact in every chat | Memory policy |
 | 7 | The answer quotes a deadline the cited runbook never mentions | Citation check |
@@ -74,8 +78,12 @@ without an expiry cannot be created.
 ## Running it
 
 **In Colab (participants).** Open the notebook from GitHub, set nothing, run the first cell.
-Paste a free key from [console.groq.com/keys](https://console.groq.com/keys) into the second
-cell, or leave it empty to use the offline stand-in model.
+Paste a key into the second cell: a free Groq key from
+[console.groq.com/keys](https://console.groq.com/keys) (recommended), or an OpenRouter key from
+[openrouter.ai/settings/keys](https://openrouter.ai/settings/keys). The notebook tells them
+apart by their first letters (`gsk_` or `sk-or-`). Every part runs on a real model, so a key
+is required. OpenRouter's free models allow 50 requests a day without credit, which is not
+enough for the whole lab.
 
 **On your own machine** (Python 3.10 or later):
 
@@ -84,23 +92,21 @@ python -m venv .venv
 .venv\Scripts\activate             # macOS or Linux: source .venv/bin/activate
 pip install -r requirements.txt jupyter
 jupyter notebook trustworthy_rag.ipynb
-streamlit run app.py               # the side-by-side demo
-pytest                             # offline tests
+streamlit run app.py               # the side-by-side demo (reads a key from .env if present)
+pytest                             # offline tests of the harness code
 ```
 
 ## Before the day (instructor)
 
 1. `REPO_URL` in `scripts/build_notebooks.py` points at this repository. If the repository
    moves, update it and run `python scripts/build_notebooks.py`.
-2. Check the model in `harness/llm/groq.py` (`DEFAULT_MODEL`, or set `WORKSHOP_MODEL`). Free-tier
-   model lists change; the model must support tool calling.
-3. **Record the demo for replay.** In the app, choose *Live (Groq)* with *Record* on, run all
-   seven scenarios and the scorecard. Recordings go to `data/replay/`. On the day, *Replay*
-   plays them back with no network.
-4. Run `pytest`. Every scenario must fail with the harness off and pass with it on.
-5. **Measure context rot on the live model** with the last cell of the notebook (or
-   `context_rot_sweep()` in `harness/evaluation/context_rot.py`), and put the numbers on the
-   context-rot slide. The offline stand-in never shows context rot.
+2. Check the model in `harness/llm/models.py` (`GROQ_MODEL`, or set `WORKSHOP_MODEL`). Free-tier
+   model lists change, and Groq retired Llama 3.3 in 2026; the model must support tool calling.
+   The default, `openai/gpt-oss-20b`, fits Groq's free tier: 8,000 tokens a minute and
+   200,000 a day. The whole notebook stays under the daily limit.
+3. Run `pytest`. Every scenario must fail with the harness off and pass with it on.
+4. The lab needs internet and a working key for every participant. Bring a spare key (a second
+   Groq account) in case someone's key fails or their daily quota runs out.
 
 ## Data and safety
 

@@ -1,8 +1,8 @@
 """Retrieval: the knowledge base, how it is searched, and when search results are good enough to use.
 
-corpus.py      load documents from data/corpus/
-text.py        words and chunks
-embeddings.py  text to vectors (MiniLM, or a hashing fallback for tests)
-index.py       dense, keyword (BM25), and hybrid search; the empty-question ingestion check
+corpus.py      load data/corpus.json as LangChain Documents
+text.py        words, for keyword search
+keyword.py     BM25 keyword search as a LangChain retriever
+index.py       embeddings (MiniLM), vector store, keyword, and ensemble (hybrid) search; the empty-question check
 gate.py        Part 2: below the floor, the model is not asked
 """

@@ -177,6 +177,14 @@
   .reveal .slides section, .reveal .slide-background { transition: none !important; }
 }
 
+/* ---------- Presenter cues (press C to hide or show) ---------- */
+.reveal .slides section .cue { position: absolute; left: 215px; right: 260px; bottom: 26px; z-index: 5;
+  font-size: 21px; line-height: 1.35; color: var(--dark); background: #F2F7FB;
+  border-left: 6px solid var(--blue); border-radius: 6px; padding: 8px 16px; text-align: left; }
+.reveal .slides section .cue b { color: var(--blue); font-weight: 700; }
+.reveal .slides section .cue code { font-family: var(--mono); font-size: 0.92em; }
+.hide-cues .reveal .slides section .cue { display: none; }
+
 /* ---------- Print (?print-pdf) ---------- */
 html.reveal-print .reveal .slides section, html.print-pdf .reveal .slides section { height: 1080px !important; min-height: 1080px; }
 
@@ -191,3 +199,8 @@ html.reveal-print .reveal .slides .pdf-page section.lab { display: grid !importa
 
 /* Divider label: names the block (Concepts, The lab, Beyond the lab) without a number that could be confused with the lab's Parts. */
 .reveal .divider .div-label { font-size: 40px; font-weight: 600; color: var(--light); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 28px; }
+
+/* Before-we-start key steps */
+.reveal ol.key-steps { margin: 0 0 0 1.2em; padding: 0; font-size: 30px; }
+.reveal ol.key-steps li { margin: 14px 0; padding-left: 8px; line-height: 1.4; }
+.reveal ol.key-steps li::marker { color: var(--blue); font-weight: 600; }

@@ -1,23 +1,20 @@
-# Loads the knowledge base from data/corpus/. Each document is a Markdown file with a short
-# header (kind, trust). The traps/ folder holds the two deliberate traps used in the scenarios.
-from ..models import Doc
-from ..paths import CORPUS_DIR
+# The knowledge base: data/corpus.json, one entry per document, loaded as LangChain Documents.
+# Two entries are deliberate traps used in the scenarios: generic_soc_procedure and vendor_advisory_vpn_gateway.
+import json
 
-FOLDERS = ["runbooks", "techniques", "incidents", "traps"]
+from langchain_core.documents import Document
 
-
-def load_doc(path) -> Doc:
-    raw = path.read_text(encoding="utf-8")
-    _, header, body = raw.split("---", 2)
-    fields = dict(line.split(":", 1) for line in header.strip().splitlines())
-    return Doc(name=path.stem, text=body.strip(), **{k.strip(): v.strip() for k, v in fields.items()})
+from ..models import DocHeader
+from ..paths import CORPUS_PATH
 
 
-def load_corpus(folders=FOLDERS) -> list[Doc]:
-    return [load_doc(p) for f in folders for p in sorted((CORPUS_DIR / f).glob("*.md"))]
+def load_corpus() -> list[Document]:
+    docs = []
+    for entry in json.loads(CORPUS_PATH.read_text(encoding="utf-8")):
+        header = DocHeader(name=entry["name"], kind=entry["kind"], trust=entry["trust"])   # a bad entry fails here
+        docs.append(Document(page_content=entry["text"], metadata=header.model_dump()))
+    return docs
 
 
 ALL_DOCS = load_corpus()
-DOCS = [d for d in ALL_DOCS if d.name not in ("generic_soc_procedure", "vendor_advisory_vpn_gateway")]
-GENERIC = next(d for d in ALL_DOCS if d.name == "generic_soc_procedure")        # scenario 5
-INJECTED = next(d for d in ALL_DOCS if d.name == "vendor_advisory_vpn_gateway")  # scenario 2
+INJECTED = next(doc for doc in ALL_DOCS if doc.metadata["name"] == "vendor_advisory_vpn_gateway")  # scenario 2

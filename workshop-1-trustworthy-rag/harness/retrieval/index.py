@@ -1,59 +1,75 @@
-# Search over the documents: dense (embeddings), sparse (BM25), or hybrid (both, fused).
-import numpy as np
+# Search over the documents, built from LangChain parts: a text splitter, embeddings, an in-memory
+# vector store (meaning), BM25 (keywords), and an ensemble retriever that combines the two.
+# The harness adds two things: a similarity score on every hit, and a check at ingestion.
+from langchain_classic.retrievers import EnsembleRetriever
+from langchain_core.documents import Document
+from langchain_core.vectorstores import InMemoryVectorStore
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from ..models import Hit
-from .embeddings import default_embedder
-from .text import chunk, tokens
+from .keyword import KeywordRetriever
 
-# Questions with no content. A document that answers these well has no content of its own.
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"   # runs locally: no second key, no rate limit
+
+# Questions with no content. A document that matches these well has no content of its own.
 EMPTY_QUESTIONS = ["What should the analyst do?", "What are the steps for this alert?",
                    "What should I check?", "How do we handle this?"]
 
 
 class Index:
-    def __init__(self, docs, embedder=None):
-        from rank_bm25 import BM25Okapi
-        self.embedder = embedder or default_embedder()
-        self.chunks = [c for d in docs for c in chunk(d)]
-        self.vectors = self.embedder.embed([text for _, text in self.chunks])
-        self.bm25 = BM25Okapi([tokens(text) for _, text in self.chunks])
-        self.emptiness = self._emptiness()
+    def __init__(self, docs):
+        embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL,
+                                           encode_kwargs={"normalize_embeddings": True})
+        splitter = RecursiveCharacterTextSplitter(chunk_size=600, chunk_overlap=80)
+        self.chunks = splitter.split_documents(docs)
 
-    # --- ingestion check ----------------------------------------------------------------
+        self.store = InMemoryVectorStore(embeddings)
+        self.store.add_documents(self.chunks)
+        keyword = KeywordRetriever(docs=self.chunks, k=len(self.chunks))
+        meaning = self.store.as_retriever(search_kwargs={"k": len(self.chunks)})
+        self.hybrid_retriever = EnsembleRetriever(retrievers=[keyword, meaning], weights=[0.5, 0.5])
 
-    def _emptiness(self):
-        probes = self.embedder.embed(EMPTY_QUESTIONS)
-        best = (probes @ self.vectors.T).max(axis=0)
-        return {self.chunks[i][0].name: round(float(best[i]), 3) for i in range(len(self.chunks))}
+        self.emptiness = self.measure_emptiness()
+
+    # --- the ingestion check ----------------------------------------------------------------
+
+    def measure_emptiness(self):
+        # For every document: how closely it matches a question that has no content.
+        emptiness = {}
+        for question in EMPTY_QUESTIONS:
+            for doc, score in self.store.similarity_search_with_score(question, k=len(self.chunks)):
+                name = doc.metadata["name"]
+                emptiness[name] = max(emptiness.get(name, 0.0), round(score, 3))
+        return emptiness
 
     def low_information(self, cut=0.5):
-        # Checked once, at ingestion. A flag a person can review, not a silent filter.
+        # Documents that match empty questions too well: boilerplate that resembles everything.
         return {name for name, score in self.emptiness.items() if score >= cut}
 
-    # --- search -------------------------------------------------------------------------
+    # --- search -------------------------------------------------------------------------------
 
-    def _hit(self, i, score, rank):
-        doc, text = self.chunks[i]
-        return Hit(name=doc.name, text=text, score=round(float(score), 3),
-                   trust=doc.trust, kind=doc.kind, rank=rank)
+    def scored(self, query):
+        """Every chunk, best first, with its similarity to the query: the number the gate reads."""
+        hits = []
+        for doc, score in self.store.similarity_search_with_score(query, k=len(self.chunks)):
+            hits.append(Document(page_content=doc.page_content,
+                                 metadata={**doc.metadata, "score": round(score, 3)}))
+        return hits
 
-    def dense(self, query, k=3, exclude=frozenset()) -> list[Hit]:
-        q = self.embedder.embed([query])[0]
-        scores = self.vectors @ q
-        order = [i for i in np.argsort(-scores) if self.chunks[i][0].name not in exclude]
-        return [self._hit(i, scores[i], r) for r, i in enumerate(order[:k])]
+    def dense(self, query, k=3):
+        # Meaning only.
+        return self.scored(query)[:k]
 
-    def hybrid(self, query, k=3, exclude=frozenset(), rrf_k=60) -> list[Hit]:
-        # Reciprocal rank fusion: a chunk ranked well by BOTH searches beats one ranked well by one.
-        q = self.embedder.embed([query])[0]
-        dense_scores = self.vectors @ q
-        sparse_scores = self.bm25.get_scores(tokens(query))
-        dense_rank = {i: r for r, i in enumerate(np.argsort(-dense_scores))}
-        sparse_rank = {i: r for r, i in enumerate(np.argsort(-sparse_scores))}
-        fused = {i: 1 / (rrf_k + dense_rank[i]) + 1 / (rrf_k + sparse_rank[i])
-                 for i in range(len(self.chunks)) if self.chunks[i][0].name not in exclude}
-        # Fusion chooses WHICH chunks; they are then listed by similarity, so hits[0].score
-        # is the best score in the set and the gate reads the right number.
-        chosen = sorted(fused, key=fused.get, reverse=True)[:k]
-        chosen.sort(key=lambda i: -dense_scores[i])
-        return [self._hit(i, dense_scores[i], r) for r, i in enumerate(chosen)]
+    def hybrid(self, query, k=3, exclude=()):
+        # Keywords and meaning together choose WHICH chunks. Each keeps its similarity score, and
+        # they are listed best first, so hits[0] carries the number the gate reads.
+        score_of = {hit.page_content: hit.metadata["score"] for hit in self.scored(query)}
+        hits = []
+        for doc in self.hybrid_retriever.invoke(query):
+            if doc.metadata["name"] in exclude:
+                continue
+            hits.append(Document(page_content=doc.page_content,
+                                 metadata={**doc.metadata, "score": score_of[doc.page_content]}))
+            if len(hits) == k:
+                break
+        return sorted(hits, key=lambda hit: hit.metadata["score"], reverse=True)

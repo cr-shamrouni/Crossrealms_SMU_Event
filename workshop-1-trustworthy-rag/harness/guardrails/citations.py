@@ -8,9 +8,14 @@ def normalise(text):
 
 
 def verify_citations(answer, hits):
-    by_name = {h.name: normalise(h.text) for h in hits}
+    texts = {}
+    for hit in hits:
+        texts[hit.metadata["name"]] = normalise(hit.page_content)
+
     bad = []
-    for c in answer.citations:
-        if c.source not in by_name or normalise(c.quote) not in by_name[c.source]:
-            bad.append(c)
+    for citation in answer.citations:
+        if citation.source not in texts:                                # a document we never retrieved
+            bad.append(citation)
+        elif normalise(citation.quote) not in texts[citation.source]:   # a quote that is not in it
+            bad.append(citation)
     return bad

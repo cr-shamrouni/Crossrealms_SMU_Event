@@ -17,13 +17,14 @@ Notes:
 
 ## Before the session
 
-The deck has 57 slides: concepts (with two context-rot slides, 9 and 10), the harness (one component at a time, in the order of the overview on slide 15; the context-rot measurement is slide 28), one lab in five parts (with the RAG triad on slide 40), a presenter-only layered guardrail section (slides 42 to 51), then tracing, the scorecard, and the close.
+The deck has 64 slides: two "before we start" slides (what to bring, and how to get an API key) right after the title, concepts (with two context-rot slides, 11 and 12), the harness (one component at a time, in the order of the overview on slide 17), one lab in five parts (with the RAG triad on slide 41), a presenter-only layered guardrail section (slides 43 to 58: it starts from a bare model, adds the three lab layers, then seven production components, and ends on three defence-in-depth slides), then tracing, the scorecard, and the close.
 
-- **Scorecard numbers (slide 54)** come from the offline stand-in model. Replace them with the numbers from the app's Scorecard tab: edit the `SCORECARD` array in `js/animations.js`.
-- **Context-rot results (slide 28)** are placeholders. Run `print_context_rot(context_rot_sweep(llm, index, ...))` from `harness/evaluation/context_rot.py` with your live model and replace the `ROTC` array in `js/animations.js`. The offline stand-in model does not degrade, so it cannot produce these numbers.
-- **Context-rot research figures (slide 9)** include MRCR v2 1M results reported by third-party compilations. Check the vendor model cards before the session.
-- **Part slides** name the notebook sections ("Part 1 · The agent loop" and so on) and the **YOU WRITE** cells. If you rename a part in `scripts/build_notebooks.py`, update the slide.
-- **Retrieval numbers (slides 23 and 24)** were measured with `all-MiniLM-L6-v2` on the workshop corpus. Re-measure them if you change the documents or the embedding model.
+- **Presenter cues** (the strip at the bottom of 18 slides) tell you when to switch to the notebook, which cells to run, and how long students get. Press `C` to hide or show them. They live in `<div class="cue">` elements in `index.html`.
+- **Scorecard numbers (slide 61)** are placeholders. Replace them with the numbers from the app's Scorecard tab: edit the `SCORECARD` array in `js/animations.js`.
+- **Context-rot research figures (slide 11)** include MRCR v2 1M results reported by third-party compilations. Check the vendor model cards before the session.
+- **Part slides** name the notebook sections ("Part 1 · Add the brakes to the agent loop" and so on: each notebook heading is its slide title plus the slide number) and the **YOU WRITE** cells. If you rename a part in `scripts/build_notebooks.py`, update the slide.
+- **Lab order** for Parts 2 to 4: the problem slide, then the lab slide, then the solution slide (cue **AFTER THE LAB**). The solution code is never on screen before students write it.
+- **Retrieval numbers (slides 25 and 26)** were measured with `all-MiniLM-L6-v2` on the workshop corpus. Re-measure them if you change the documents or the embedding model.
 
 ## Export to PDF
 

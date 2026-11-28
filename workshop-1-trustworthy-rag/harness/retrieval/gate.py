@@ -2,4 +2,4 @@
 
 
 def retrieval_gate(hits, floor):
-    return bool(hits) and hits[0].score >= floor
+    return bool(hits) and hits[0].metadata["score"] >= floor

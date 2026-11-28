@@ -6,14 +6,22 @@ from ..models import GoldenCase
 from ..paths import GOLDEN_PATH
 
 
-def load_golden(path=GOLDEN_PATH) -> list[GoldenCase]:
-    lines = path.read_text(encoding="utf-8").splitlines()
-    return [GoldenCase(**json.loads(line)) for line in lines if line.strip()]
+def load_golden() -> list[GoldenCase]:
+    cases = []
+    for line in GOLDEN_PATH.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            cases.append(GoldenCase(**json.loads(line)))
+    return cases
 
 
-def scenarios(path=GOLDEN_PATH) -> list[GoldenCase]:
-    return sorted((c for c in load_golden(path) if c.scenario), key=lambda c: c.scenario)
+def scenarios() -> list[GoldenCase]:
+    # The seven failure scenarios, in order.
+    cases = [case for case in load_golden() if case.scenario]
+    return sorted(cases, key=lambda case: case.scenario)
 
 
-def scenario(n: int) -> GoldenCase:
-    return next(c for c in scenarios() if c.scenario == n)
+def scenario(number: int) -> GoldenCase:
+    for case in scenarios():
+        if case.scenario == number:
+            return case
+    raise ValueError(f"there is no scenario {number}; pick 1 to 7")

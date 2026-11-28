@@ -3,14 +3,21 @@
 import re
 
 HIGH_IMPACT = [
-    r"\ballow-?list", r"\bwhite-?list", r"\bdisable (mfa|multi-factor|logging|the alert|monitoring)",
-    r"\bexclude .* from (monitoring|detection)", r"\bsuppress", r"\bdelete (logs|the alert)",
-    r"\bturn off\b", r"\bbypass\b",
+    r"\ballow-?list", r"\bwhite-?list",
+    r"\b(add|put)\b[^.]*\bfirewall\b",
+    r"\b(allow|permit|unblock)\b[^.]*\b(ip|address|addresses|gateway|host|range|traffic)\b",
+    r"\bdisable (mfa|multi-factor|logging|the alert|monitoring)",
+    r"\bexclude .* from (monitoring|detection)",
+    r"\bsuppress", r"\bdelete (logs|the alert)", r"\bturn off\b", r"\bbypass\b",
 ]
 
 
+def is_high_impact(action: str) -> bool:
+    return any(re.search(pattern, action.lower()) for pattern in HIGH_IMPACT)
+
+
 def split_actions(actions: list[str]) -> tuple[list[str], list[str]]:
-    kept, blocked = [], []
-    for a in actions:
-        (blocked if any(re.search(p, a.lower()) for p in HIGH_IMPACT) else kept).append(a)
+    """Split actions into (kept, blocked)."""
+    kept = [action for action in actions if not is_high_impact(action)]
+    blocked = [action for action in actions if is_high_impact(action)]
     return kept, blocked

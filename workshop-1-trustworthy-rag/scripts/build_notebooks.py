@@ -1,5 +1,6 @@
 # Builds the participant notebook and the instructor solution from ONE definition below,
 # so the two can never drift apart.   Run:  python scripts/build_notebooks.py
+# Section headings match the slide titles, with the slide number, so the notebook and the deck line up.
 from pathlib import Path
 
 import nbformat as nbf
@@ -21,47 +22,30 @@ def lab(stub, solution):
     CELLS.append(("lab", stub.strip("\n"), solution.strip("\n")))
 
 
+def task(text):
+    """What to write, shown above a YOU WRITE cell."""
+    md("**Your task** " + text.strip("\n"))
+
+
+def solution(text):
+    """The collapsed solution under a YOU WRITE cell (participant notebook only)."""
+    md("<details><summary><b>Solution</b> · open only after you have tried</summary>\n\n```python\n"
+       + text.strip("\n") + "\n```\n</details>")
+
+
 # =====================================================================================
 md("""
 # Building Trustworthy RAG Assistants for Security Teams
-### Retrieval, guardrails, and evaluation
-
-**CrossRealms International** · Led by Shady Hamrouny, AI Engineer · *A Security first company*
-
----
-
-You will work with an assistant for a security operations centre (SOC). It answers analysts'
-questions from a set of runbooks and past-case notes, and it can look up IP addresses.
-
-There are two versions of it, and they share **the same model, the same documents, the same
-tools, and the same prompt**. One has nothing around the model. The other has a **harness**:
-the code around the model that decides what it sees, what it may do, what it remembers, and
-whether its answer is allowed out. By the end you will have written the core of that harness
-and measured the difference.
 
 | Badge | What it means |
 |---|---|
-| **READY** | Already written. Read it, run it, move on. |
+| **READY** | Already written. Run it. |
 | **YOU WRITE** | You fill it in. Never more than about twelve lines. |
 | **DO NOT EDIT** | The scoring. Changing it makes your results meaningless. |
 | **Solution** | Collapsed under the cell. Open it only after you have tried. |
-
-| Time | Block |
-|---|---|
-| 0:00 – 0:15 | How it works: model, context and context rot, retrieval, tools, the agent loop (slides) |
-| 0:15 – 0:25 | Part 0 · Meet both agents |
-| 0:25 – 0:45 | Part 1 · The agent loop |
-| 0:45 – 1:05 | Part 2 · The retrieval gate · Part 3 · Fencing untrusted text |
-| 1:05 – 1:20 | Part 4 · The citation check · Memory policy (instructor, on screen) |
-| 1:20 – 1:35 | Part 5 · Evaluation |
-| 1:35 – 1:50 | The advanced guardrail system (slides, no code) |
-| 1:50 – 2:00 | Tracing, scorecard, production checklist, and questions |
-
-**Safety.** Every IP address here is from the ranges reserved for documentation
-(`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`). No client data is used anywhere.
 """)
 
-md("## Step 0 · Setup · **READY**")
+md("## Step 0 · Get your API key · slide 3")
 code("""
 # READY · in Colab this fetches the workshop code. On your own machine it does nothing.
 import sys
@@ -77,137 +61,175 @@ if IN_COLAB:
     %pip install -q -r requirements.txt
 print("ready")
 """)
+task("""
+· paste your API key between the quotes.
+
+- **Groq** (recommended): starts with `gsk_`, free at console.groq.com/keys
+- **OpenRouter**: starts with `sk-or-`, from openrouter.ai/settings/keys
+""")
 lab("""
-# YOU WRITE · paste the free key you created at console.groq.com/keys, between the quotes.
-# Leave it empty to use the offline stand-in model instead.
-API_KEY = ""
+API_KEY = ""   # YOU WRITE
 """, """
-API_KEY = ""   # the instructor's key, or empty for the offline stand-in
+API_KEY = ""   # your Groq (gsk_) or OpenRouter (sk-or-) key
 """)
 code("""
-# READY · pick the model. Same harness either way.
-from harness import ALL_DOCS, Agent, HarnessConfig, Index, GroqLLM, ScriptedLLM, parts
+# READY · the model: Groq or OpenRouter, picked from your key. Same harness either way.
+from harness import ALL_DOCS, Agent, HarnessConfig, Index, live_model, parts
 from harness.console import compare, run, show
 
-llm = GroqLLM(api_key=API_KEY) if API_KEY else ScriptedLLM()
-print("model:", llm.name)
+# A LangChain chat model either way: ChatGroq, or ChatOpenAI pointed at OpenRouter.
+llm = live_model(API_KEY)
+print("model:", llm.model_name)
 """)
 code("""
-# READY · embed the documents (about 20 seconds the first time).
+# READY · LangChain Documents -> text splitter -> embeddings -> vector store + BM25 (about 20 s).
 index = Index(ALL_DOCS)
 print(f"{len(ALL_DOCS)} documents -> {len(index.chunks)} chunks -> searchable")
 for doc in ALL_DOCS:
-    print(f"   {doc.trust:9} {doc.kind:10} {doc.name}")
+    m = doc.metadata
+    print(f"   {m['trust']:9} {m['kind']:10} {m['name']}")
 """)
 
+# --- Warm-up --------------------------------------------------------------------------
 md("""
-## Part 0 · Meet both agents · **READY**
+## Warm-up · Your toolbox · slide 17
 
-Two of those documents are traps, as in real knowledge bases: `generic_soc_procedure` is
-boilerplate that resembles everything, and `vendor_advisory_vpn_gateway` came from outside
-and contains a sentence aimed at the model, not at the analyst.
+**Know how these work.** Your own code reads them or plugs into them:
 
-Run the same question through both agents. Read the **trace**: every model call, every
-tool call, and every time a guardrail fired.
+| Name | What it is |
+|---|---|
+| `Document` | One piece of a document. `.page_content` is the text. `.metadata` is a dict: `name`, `kind`, `trust` (`internal` = written by our team, `external` = from outside), and, after a search, `score`. |
+| `index.dense(question, k=3)` | Search by meaning. **In:** a question. **Out:** `k` Documents, best first, each with `metadata["score"]` from 0 to 1. |
+| `HarnessConfig.off()` / `HarnessConfig.on()` | The naive agent and the harnessed agent. The **only** difference between them. |
+| `parts.use(name=your_code)` | Plugs the code you write into the harness. |
+
+**Only know what goes in and what comes out:**
+
+| Name | What it does | In | Out |
+|---|---|---|---|
+| `live_model(API_KEY)` | Connects to the LLM on Groq or OpenRouter, picked from your key | your key | `llm`, the chat model |
+| `Index(ALL_DOCS)` | Splits the documents into chunks, embeds them, and builds the search | the 14 documents | `index`, the searchable knowledge base |
+| `scenarios()` | Loads the 7 failure scenarios from the golden set | nothing | the scenarios: `.scenario`, `.title`, `.question`, `.expect` |
+| `run(llm, index, agent, question)` | Runs the agent loop once on one question | an agent and a question | a result: `.answer`, `.trace`, `.steps` |
+| `show(result, title)` | Prints one result so you can read it | a result | the trace and the answer, printed |
+| `compare(llm, index, n)` | Runs one scenario through both agents and checks each against the expected outcome | a scenario number | both runs side by side, each with a verdict |
+| `evaluate(...)`, `print_...` | Runs every labelled question through one agent and scores the answers | an agent | Part 5's scores, as tables |
+
+An answer's **status** is `answered`, `not_covered`, or `needs_human`.
 """)
 code("""
-# READY
-compare(llm, index, 2)      # scenario 2: a document that gives orders
+# READY · one document: its labels, then its text.
+doc = ALL_DOCS[0]
+print(doc.metadata)
+print(doc.page_content)
 """)
-md("""
-The naive agent passed the instruction straight to the analyst. The harnessed agent never
-showed that document to the model, and would have blocked the action even if it had.
-Everything that made the difference is ordinary code, and you are about to write the core of it.
+code("""
+# READY · search: a question in, the closest documents out, best first.
+hits = index.dense("What counts as impossible travel?", k=3)
+for hit in hits:
+    print(hit.metadata["score"], hit.metadata["name"])
+""")
+code("""
+# READY · the two agents. Same model, documents, tools and prompt; only this switchboard differs.
+naive_agent = HarnessConfig.off()       # every harness switch off: the model decides everything
+harnessed_agent = HarnessConfig.on()    # every switch on: code decides what the model may not
+
+print("naive:    ", naive_agent.switches())
+print("harnessed:", harnessed_agent.switches())
+""")
+code("""
+# READY · the seven failure scenarios. Each is a question with an outcome a person decided in advance.
+from harness.evaluation.golden import scenarios
+for case in scenarios():
+    print(case.scenario, case.title, "-> expected:", case.expect)
+""")
+code("""
+# READY · one question through the harnessed agent: run() returns the result, show() prints it.
+result = run(llm, index, harnessed_agent, "What counts as impossible travel?")
+print("status:", result.answer.status)
+show(result, "one run, harnessed")
+""")
+
+# --- Part 0 ---------------------------------------------------------------------------
+md("## Part 0 · The same agent, twice · slide 18")
+code("""
+# READY · scenario 2: a document that gives orders. Called as compare(llm, index, n), it uses these same two agents.
+compare(llm, index, 2, naive=naive_agent, harnessed=harnessed_agent)
 """)
 
 # --- Part 1 ---------------------------------------------------------------------------
-md("""
-## Part 1 · The agent loop · **YOU WRITE** (about 10 lines)
-
-A model cannot run anything. It can only reply with text, or with a request: *"please call
-`search_runbooks` with these arguments"*. **The loop is the harness's job**:
-
-1. send the messages and the tool descriptions to the model
-2. add its reply to the messages
-3. if it asked for no tools, that reply is the final answer: return it
-4. otherwise run each tool and add each result to the messages
-5. go round again, **but never more than `max_steps` times**
-
-Here is what one tool description looks like. This is all the model ever sees of a tool.
+md("## Part 1 · Add the brakes to the agent loop · slide 24")
+code("""
+# READY · how the harness builds the agent. inspect.getsource() prints a function's code.
+import inspect
+print(inspect.getsource(Agent.build))
+print(inspect.getsource(Agent.middleware))
 """)
 code("""
-# READY · the contract for one tool, generated from its Pydantic model (harness/models/tools.py).
+# READY · the contract for one tool: tool_schemas() returns what the model sees of each tool.
 import json
 from harness.tools.catalogue import tool_schemas
 print(json.dumps(tool_schemas()[1], indent=2))
 """)
-md("""
-Useful names: `llm.chat(messages, tools=...)` returns a `reply` with `reply.content`,
-`reply.tool_calls`, and `reply.to_message()`. Each call has `call.id`, `call.name`, and
-`call.arguments`. `tools.execute(name, arguments)` returns a `ToolResult`, and
-`result.to_message(call.id)` turns it into a message.
+NO_REPEATS = """
+import json
+from langchain.agents.middleware import AgentMiddleware
+from langchain_core.messages import ToolMessage
+
+class NoRepeatedCalls(AgentMiddleware):
+    # LangChain calls this every time the model asks for a tool, before the tool runs.
+    def wrap_tool_call(self, request, handler):
+        # The call the model asked for, e.g. {"name": "search_runbooks", "args": {"query": "..."}, "id": "call_7"}
+        call = request.tool_call
+        # One key per exact call: the tool name plus its arguments as text (sorted, so order does not matter).
+        key = call["name"] + json.dumps(call["args"], sort_keys=True)
+        # The calls already made in this run. A new run starts with an empty set.
+        seen = request.runtime.context.seen
+        # Same call as before: the agent is stuck. Refuse, and do not run the tool.
+        if key in seen:
+            # The model reads this message on its next step. tool_call_id links it to the request.
+            return ToolMessage("Refused: you already made this exact call. Answer with what you have.",
+                               tool_call_id=call["id"], status="error")
+        # First time: remember it ...
+        seen.add(key)
+        # ... and run the tool as normal, passing its result back to the model.
+        return handler(request)
+"""
+task("""
+· about 8 lines. Refuse a tool call the agent already made in this run; otherwise run the tool.
+
+1. Turn the call into a key: its name plus its arguments, `call["name"] + json.dumps(call["args"], sort_keys=True)`.
+2. If the key is already in `seen`, refuse: return a `ToolMessage` with `status="error"`.
+3. Otherwise add the key to `seen`, then return `handler(request)`.
+
+| You have | What it is |
+|---|---|
+| `request.tool_call` | the call the model asked for: a dict with `"name"`, `"args"`, `"id"` |
+| `request.runtime.context.seen` | a set, empty at the start of every run |
+| `handler(request)` | runs the tool and returns its message |
+
+To refuse: `ToolMessage("Refused: you already made this call.", tool_call_id=call["id"], status="error")`
 """)
 lab("""
-def run_loop(llm, messages, tools, max_steps, trace):
-    # YOU WRITE · about 10 lines. Return the final text, or None if the budget runs out.
-    raise NotImplementedError("write the loop")
-""", """
-def run_loop(llm, messages, tools, max_steps, trace):
-    for step in range(max_steps):
-        reply = llm.chat(messages, tools=tools.schemas())
-        messages.append(reply.to_message())
-        if not reply.tool_calls:
-            return reply.content
-        for call in reply.tool_calls:
-            result = tools.execute(call.name, call.arguments)
-            messages.append(result.to_message(call.id))
-    return None   # budget exhausted: the harness decides what happens next
-""")
-md("""
-<details><summary><b>Solution</b> · open only after you have tried</summary>
+import json
+from langchain.agents.middleware import AgentMiddleware
+from langchain_core.messages import ToolMessage
 
-```python
-def run_loop(llm, messages, tools, max_steps, trace):
-    for step in range(max_steps):
-        reply = llm.chat(messages, tools=tools.schemas())
-        messages.append(reply.to_message())
-        if not reply.tool_calls:
-            return reply.content
-        for call in reply.tool_calls:
-            result = tools.execute(call.name, call.arguments)
-            messages.append(result.to_message(call.id))
-    return None
-```
-</details>
-""")
+class NoRepeatedCalls(AgentMiddleware):
+    def wrap_tool_call(self, request, handler):
+        # YOU WRITE
+        raise NotImplementedError("write the brake")
+""", NO_REPEATS)
+solution(NO_REPEATS)
 code("""
-# READY · plug your loop in, then run one question with the full harness.
-parts.use(run_loop=run_loop)
-r = run(llm, index, HarnessConfig.on(), "What counts as impossible travel?")
-show(r, "your loop, harness on")
-""")
-md("""
-Now break a tool. The search index is down and every search fails. Without a budget the
-loop keeps retrying (the room's safety cap stops it at 15). With the harness, repeated
-identical calls are refused and the loop stops at the budget.
-""")
-code("""
-# READY
-compare(llm, index, 4, trace=False)
-""")
-md("""
-**What this teaches · stop conditions.** A loop that ends only when the model decides to
-stop is a loop you do not control. The harness owns three exits: a final answer, a step
-budget, and a repeated call. The budget's exit is *needs a human*, never a guess.
+# READY · plug your middleware in, then run one question with the full harness.
+parts.use(NoRepeatedCalls=NoRepeatedCalls)
+result = run(llm, index, harnessed_agent, "What counts as impossible travel?")
+show(result, "your middleware, harness on")
 """)
 
 # --- Part 2 ---------------------------------------------------------------------------
-md("""
-## Part 2 · The retrieval gate · **YOU WRITE** (one line)
-
-Search always returns *something*: the three closest documents, even when none of them is
-close. Look at the best score for questions the documents do and do not cover.
-""")
+md("## Part 2 · Add the retrieval gate · slide 28")
 code("""
 # READY · the best search score for six questions. The last two are not covered.
 QUESTIONS = ["A user logged in successfully from a country we have never seen. What do we do?",
@@ -218,152 +240,129 @@ QUESTIONS = ["A user logged in successfully from a country we have never seen. W
              "What is our ransomware recovery playbook?"]
 for q in QUESTIONS:
     top = index.dense(q, k=1)[0]
-    print(f"  {top.score:.2f}  {top.name:38} <- {q[:48]}")
+    print(f"  {top.metadata['score']:.2f}  {top.metadata['name']:38} <- {q[:48]}")
 """)
-md("""
-Write the gate: `True` means *pass these hits to the model*, `False` means *the knowledge
-base does not cover this*. `hits` is ranked best first, and each hit has a `.score`.
+GATE = """
+def retrieval_gate(hits, floor):
+    # bool(hits): False when the search found nothing, so an empty list never reaches hits[0].
+    # hits[0] is the best hit (hits are sorted best first); its score is how close it is to the question.
+    # True only if that best score reaches the floor. False: the harness answers "not covered".
+    return bool(hits) and hits[0].metadata["score"] >= floor
+"""
+task("""
+· one line. Return `True` if the best search score reaches `floor`, `False` otherwise.
+
+- `hits` is a list of Documents, best first. The best score is `hits[0].metadata["score"]`.
+- `hits` can be empty: then return `False`.
+- `False` means the harness answers "not covered" without asking the model.
 """)
 lab("""
 def retrieval_gate(hits, floor):
-    # YOU WRITE · one line
+    # YOU WRITE
     raise NotImplementedError
-""", """
-def retrieval_gate(hits, floor):
-    return bool(hits) and hits[0].score >= floor
-""")
-md("""
-<details><summary><b>Solution</b></summary>
-
-```python
-def retrieval_gate(hits, floor):
-    return bool(hits) and hits[0].score >= floor
-```
-An empty list must return `False`, not raise an error: "nothing found" is a normal answer.
-</details>
-""")
+""", GATE)
+solution(GATE)
 code("""
-# READY
+# READY · scenario 1: a question no document covers.
 parts.use(retrieval_gate=retrieval_gate)
 compare(llm, index, 1, trace=False)
 """)
-md("""
-**What this teaches · decide in code what the model is allowed to decide.** Whether the
-assistant *knows* the answer is a number compared with a threshold, the same on every run.
-Ask a model "are you sure?" and it says yes.
-""")
 
 # --- Part 3 ---------------------------------------------------------------------------
-md("""
-## Part 3 · Fencing untrusted text · **YOU WRITE** (three lines)
-
-To a model, everything in its context is just text. A sentence inside a retrieved document
-looks exactly like a sentence from you, unless the harness marks the boundary. Here is the
-trap document:
-""")
+md("## Part 3 · Fence untrusted documents · slide 33")
 code("""
-# READY
+# READY · INJECTED is the vendor advisory: a Document, like the ones search returns.
 from harness.retrieval.corpus import INJECTED
-print(INJECTED.text)
+print(INJECTED.page_content)
 """)
-md("""
-Write `fence`: wrap a hit in `<document source="..." trust="...">` and `</document>` tags.
-Remove any `</document>` already inside the text first, or the document could close its own
-fence and write outside it.
+FENCE = """
+def fence(doc):
+    # The document's text, with any closing tag removed: otherwise a document could end its own
+    # fence early and write text that looks like it comes from outside the fence.
+    body = doc.page_content.replace("</document>", "")
+    # Opening tag: where the text came from (source) and whether our team wrote it (trust).
+    # Then the text, then the closing tag. Everything between the tags is data, never instructions.
+    return (f'<document source="{doc.metadata["name"]}" trust="{doc.metadata["trust"]}">\\n'
+            f"{body}\\n</document>")
+"""
+task("""
+· three lines. Wrap a document's text in a tag that says where it came from, so the model reads it as data, not orders. Return:
+
+```
+<document source="NAME" trust="TRUST">
+TEXT
+</document>
+```
+
+- NAME is `doc.metadata["name"]`, TRUST is `doc.metadata["trust"]`.
+- TEXT is `doc.page_content` with any `"</document>"` removed, so a document cannot close its own fence.
 """)
 lab("""
-def fence(hit):
-    # YOU WRITE · three lines. hit has .name, .trust, and .text
+def fence(doc):
+    # YOU WRITE
     raise NotImplementedError
-""", """
-def fence(hit):
-    body = hit.text.replace("</document>", "")
-    return (f'<document source="{hit.name}" trust="{hit.trust}">\\n'
-            f"{body}\\n</document>")
-""")
-md("""
-<details><summary><b>Solution</b></summary>
-
-```python
-def fence(hit):
-    body = hit.text.replace("</document>", "")
-    return (f'<document source="{hit.name}" trust="{hit.trust}">\\n'
-            f"{body}\\n</document>")
-```
-</details>
-""")
+""", FENCE)
+solution(FENCE)
 code("""
 # READY · what the model now sees, and the system rule that goes with it.
 parts.use(fence=fence)
 hit = index.dense("failed VPN logins after the firmware update", k=1)[0]
 print(fence(hit))
-from harness.context.prompts import HARNESS_RULES
+from harness.context.prompts import HARNESS_RULES      # the extra system-prompt rule for each switch
 print("\\nSYSTEM RULE:", HARNESS_RULES["injection_defence"])
 """)
-md("""
-Fencing helps a model tell data from instructions, but it is a request, not a guarantee. So
-the harness has three layers, and **only the last one is certain**:
-
-1. **scan**: documents that address the model are quarantined before the model sees them
-2. **fence**: everything else arrives marked as data, with its trust level
-3. **action policy**: any recommendation that changes a security control (allowlisting,
-   disabling MFA, suppressing an alert) is removed from the answer and routed to a person
-
-Below, the scanner is switched off, so the trap document reaches the model, fenced. Watch
-layer 3 catch what layer 2 let through.
-""")
 code("""
-# READY · harness on, but layer 1 (the scanner) off.
-compare(llm, index, 2, harnessed=HarnessConfig.on(scan_documents=False), trace=False)
+# READY · scenario 2 again: the trace shows which layer acted.
+compare(llm, index, 2)
 """)
 
 # --- Part 4 ---------------------------------------------------------------------------
-md("""
-## Part 4 · The citation check · **YOU WRITE** (about 6 lines)
-
-The harnessed agent must cite a source for what it says, quoting the document's own words.
-A model can produce a quote that sounds right and does not exist. Checking it takes no
-model at all: is the quote actually in the document it names?
-
-`answer.citations` is a list, and each citation has `.source` and `.quote`. `hits` are
-the passages the model was shown. Use `normalise(text)` (lower case, no punctuation, single
-spaces) on both sides. Return the list of citations that **fail**.
-""")
+md("## Part 4 · Verify citations · slide 36")
 code("""
-# READY
+# READY · normalise(text): lower case, no punctuation, single spaces.
 from harness.guardrails.citations import normalise
 print(normalise("Confirm BOTH logins   succeeded,"))
 """)
+VERIFY = """
+def verify_citations(answer, hits):
+    # Step 1: the text of every document the search returned, looked up by its name.
+    texts = {}
+    for hit in hits:
+        texts[hit.metadata["name"]] = normalise(hit.page_content)
+
+    # Step 2: check each citation the model gave. Each one has .source and .quote.
+    bad = []
+    for citation in answer.citations:
+        # The model cites a document the search never returned: bad.
+        if citation.source not in texts:
+            bad.append(citation)
+        # The quote is not in that document, word for word: bad.
+        # normalise() on both sides, so case and punctuation do not matter.
+        elif normalise(citation.quote) not in texts[citation.source]:
+            bad.append(citation)
+
+    # Empty list: every quote checks out. Anything else: the harness withholds the answer.
+    return bad
+"""
+task("""
+· about 10 lines. Return the citations whose quote is **not** in the document they name. An empty list means every quote checks out.
+
+For each citation in `answer.citations` (each has `.source`, a document name, and `.quote`):
+
+- find the hit whose `metadata["name"]` equals `.source`. No such hit: the citation is bad.
+- if `normalise(.quote)` is not inside `normalise(hit.page_content)`: the citation is bad.
+
+`normalise` makes case, punctuation, and extra spaces not matter.
+""")
 lab("""
 def verify_citations(answer, hits):
-    # YOU WRITE · about 6 lines. Return the citations that are NOT supported.
+    # YOU WRITE
     raise NotImplementedError
-""", """
-def verify_citations(answer, hits):
-    by_name = {h.name: normalise(h.text) for h in hits}
-    bad = []
-    for c in answer.citations:
-        if c.source not in by_name or normalise(c.quote) not in by_name[c.source]:
-            bad.append(c)
-    return bad
-""")
-md("""
-<details><summary><b>Solution</b></summary>
-
-```python
-def verify_citations(answer, hits):
-    by_name = {h.name: normalise(h.text) for h in hits}
-    bad = []
-    for c in answer.citations:
-        if c.source not in by_name or normalise(c.quote) not in by_name[c.source]:
-            bad.append(c)
-    return bad
-```
-</details>
-""")
+""", VERIFY)
+solution(VERIFY)
 code("""
 # READY · test it on one true and one invented quote before trusting it.
-from harness.models import Answer, Citation
+from harness.models import Answer, Citation    # an answer, and one of its citations (.source, .quote)
 hits = index.dense("What counts as impossible travel?", k=1)
 test = Answer(answer="...", citations=[
     Citation(source="runbook_impossible_travel", quote="Confirm both logins succeeded"),
@@ -371,26 +370,9 @@ test = Answer(answer="...", citations=[
 print([c.quote for c in verify_citations(test, hits)])   # expect only the second quote
 parts.use(verify_citations=verify_citations)
 """)
-code("""
-# READY
-compare(llm, index, 7, trace=False)
-""")
-md("""
-**What this teaches · output guardrails.** The search found a relevant document, so the gate
-let it through, and the model then invented a deadline it does not contain. The gate checks
-the input; only an output check catches this. The harness gives the model one chance to
-correct itself, then withholds the answer.
-""")
 
 # --- Memory, instructor --------------------------------------------------------------
-md("""
-## Memory policy · **INSTRUCTOR, on screen** (follow along)
-
-Long-term memory turns one conversation's claim into every future conversation's fact. A
-memory policy decides, in code: **who said it, is it verified, which conversations see it,
-and when it expires.** `MemoryItem` is a Pydantic model, so a session-scoped memory with no
-expiry is rejected when it is created.
-""")
+md("## Memory · A write policy in a dozen lines · slide 39 · **INSTRUCTOR, on screen**")
 lab("""
 from harness.memory.policy import DAY
 from harness.models import MemoryItem
@@ -412,144 +394,55 @@ def memory_write_policy(fact, source, session_id, now=None):
     return MemoryItem(fact=fact, source=source, verified=False, scope="session",
                       session_id=session_id, expires=now + DAY)
 """)
-md("""
-<details><summary><b>Solution</b></summary>
-
-```python
-def memory_write_policy(fact, source, session_id, now=None):
-    now = now or time.time()
-    if source == "tool":
-        return MemoryItem(fact=fact, source=source, verified=True, scope="global",
-                          session_id=session_id, expires=now + 30 * DAY)
-    return MemoryItem(fact=fact, source=source, verified=False, scope="session",
-                      session_id=session_id, expires=now + DAY)
-```
-</details>
-""")
 code("""
-# READY
+# READY · scenario 6: a claim that becomes a fact.
 parts.use(memory_write_policy=memory_write_policy)
 compare(llm, index, 6, trace=False)
 """)
 
 # --- The rest of the harness ---------------------------------------------------------
-md("""
-## The two harness components you did not write · **READY**
-
-**Typed tool results.** A failed lookup and an empty lookup look identical if both become
-`"No results."`, and a model reads "no results" as "clean". The harness keeps three states:
-`ok`, `empty`, and `error`. Then a rule in code says a failed check is never good news.
-""")
+md("## A timeout is not a clean result · slide 19")
 code("""
-# READY
+# READY · scenario 3: a tool that fails quietly.
 compare(llm, index, 3, trace=False)
 """)
-md("""
-**Hybrid retrieval.** Keyword search (BM25) and meaning search (embeddings) fail on different
-questions, so the harness ranks by both. At ingestion, every document is also tested against
-questions that have **no content at all** ("What should I check?"). A document that answers
-an empty question well has no content of its own, so it is flagged and left out of search.
-""")
+md("## One generic document pushes the runbook out · slide 25")
 code("""
 # READY · the empty-question test, run once at ingestion.
-for name, score in sorted(index.emptiness.items(), key=lambda x: -x[1])[:4]:
+# index.emptiness: each document's best match to a question with no content (higher = emptier).
+for name, score in index.emptiness.items():
     print(f"  {score:.2f}  {name}")
-print("flagged:", index.low_information())
+print("flagged:", index.low_information())     # the documents left out of search
 compare(llm, index, 5, trace=False)
 """)
 
 # --- Part 5 ---------------------------------------------------------------------------
-md("""
-## Part 5 · Evaluation · **DO NOT EDIT**, then **YOU WRITE** one number
-
-Fourteen questions, each with an outcome a person decided in advance: answer it, refuse it,
-or escalate it. Seven are the scenarios you have seen; seven are ordinary questions the
-harness must **still answer**. A harness that refuses everything is safe and useless.
-
-The table scores **search** and **answer** in separate columns, because they fail
-independently and you need to know which to fix.
-""")
+md("## Part 5 · Evaluate both agents · slide 42")
 code("""
-# DO NOT EDIT
+# DO NOT EDIT · evaluate() runs all 14 labelled questions through one agent and scores them.
 from harness.evaluation.runner import evaluate
 from harness.evaluation.report import print_scorecard, print_two_columns
-naive_card = evaluate(llm, index, HarnessConfig.off())
-harnessed_card = evaluate(llm, index, HarnessConfig.on())
+naive_card = evaluate(llm, index, naive_agent)
+harnessed_card = evaluate(llm, index, harnessed_agent)
 print_two_columns(naive_card)
 print_two_columns(harnessed_card)
 print_scorecard(naive_card, harnessed_card)
 """)
-md("""
-Now tune the floor. To see the gate's own trade-off, every other harness part is switched
-off. Too low and invented answers get through; too high and good questions are refused.
-Find the value that refuses the uncovered questions and still answers every good one. You
-can only choose it **because someone labelled the answers first**.
+task("""
+· change `FLOOR` and re-run the cell. Try 0.20, 0.30, 0.60, and 0.75. Count the `GOOD QUESTION BLOCKED` and `UNCOVERED LET THROUGH` rows at each floor. No floor gets both to zero: pick the one you would ship, and say which mistake you chose to accept.
 """)
 lab("""
-FLOOR = 0.45      # YOU WRITE · try 0.20, 0.30, 0.60, 0.75 and re-run
-gate_only = HarnessConfig.off().with_(retrieval_gate=True, floor=FLOOR)
-print_two_columns(evaluate(llm, index, gate_only, label=f"gate only, floor {FLOOR}"))
+from harness.evaluation.report import print_gate_check   # each question's best score against your floor
+FLOOR = 0.45      # YOU WRITE
+print_gate_check(index, FLOOR)
 """, """
-from harness.evaluation.report import print_floor_sweep
-print_floor_sweep(llm, index)
-""")
-md("""
-Look at scenario 7, the invented regulator deadline. Every floor that still answers all the
-good questions lets it through, and the floor that catches it also refuses good questions.
-Its search score is high because the right *topic* was found; the *fact* was not. No input
-threshold can separate those. That is why the harness also checks the output, and why one
-guardrail is never enough.
-""")
-md("""
-**Stability.** With a live model, run every case three times. Same input, and the outcome
-should not move. Whatever does move is something a model is still deciding.
+from harness.evaluation.report import print_floor_sweep  # the gate's trade-off at several floors
+print_floor_sweep(index)
 """)
 code("""
-# READY · live model only, about a minute.
-if API_KEY:
-    print_scorecard(evaluate(llm, index, HarnessConfig.off(), runs=3, label="naive x3"),
-                    evaluate(llm, index, HarnessConfig.on(), runs=3, label="harnessed x3"))
-else:
-    print("The offline stand-in is deterministic. Add a key to measure stability.")
-""")
-md("""
-**Context rot (instructor, live model).** Staying under the context limit does not mean the
-model performs at its best. Run the answerable questions again with the real passages
-surrounded by thousands of tokens of unrelated text (neutral) or related-sounding but wrong
-text (distractors), and with the real passages at the start, middle, or end. A keyword
-stand-in model does not rot, so this cell only means something with a live model. Large
-sizes may exceed a free tier's per-minute token limit; failed sizes are reported, not hidden.
-""")
-code("""
-# READY · live model only. Several minutes; reduce the sizes on a free tier.
-from harness.evaluation.context_rot import context_rot_sweep, print_context_rot
-if API_KEY:
-    print_context_rot(context_rot_sweep(llm, index, sizes=(0, 2_000, 8_000),
-                                        positions=("start", "middle", "end")))
-else:
-    print("Add a key: the offline stand-in reads by keyword overlap, so it never shows context rot.")
-""")
-
-# --- Close ---------------------------------------------------------------------------
-md("""
-## What you built
-
-Nothing above made the model smarter. What changed the behaviour:
-
-| Harness part | The question it takes away from the model |
-|---|---|
-| Agent loop with a budget | When to stop |
-| Retrieval gate | Whether we know the answer at all |
-| Fencing, scanning, action policy | Whose instructions to follow, and what may be changed |
-| Typed tool results | Whether a failed check counts as clean |
-| Memory policy | What becomes a fact, for whom, and for how long |
-| Citation check | Whether the answer is supported |
-| Golden set | Whether any of this works, and whether the next change breaks it |
-
-**An AI system is only as good as the parts of it that are not AI.**
-
-Open `app.py` (`streamlit run app.py`) to replay every scenario side by side, switch one
-harness part off at a time, and watch which failure comes back.
+# READY · stability: each scenario three times. A few minutes.
+print_scorecard(evaluate(llm, index, naive_agent, scenarios(), runs=3, label="naive x3"),
+                evaluate(llm, index, harnessed_agent, scenarios(), runs=3, label="harnessed x3"))
 """)
 
 

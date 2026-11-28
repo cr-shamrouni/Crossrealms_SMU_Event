@@ -26,8 +26,9 @@
     return u;
   }
   function mark(kind) {
-    // Small inline badge: y = blue check, n = orange cross, - = not scored.
+    // Small inline badge: y = blue check, n = orange cross, - = not scored, ~ = changed between runs.
     if (kind === '-') return '<span class="tiny">not scored</span>';
+    if (kind === '~') return '<span class="tiny" style="color:#C0782E">varies by run</span>';
     var bg = kind === 'y' ? '#0863AA' : '#F2A654';
     var fg = kind === 'y' ? '#FFFFFF' : '#000000';
     var id = kind === 'y' ? 'i-check' : 'i-x';
@@ -443,7 +444,7 @@
     tl.to(A(r, '.a-h1'), IN);
     L(tl, 3);
     revealGroup(tl, r.querySelector('.a-h2'));
-    tl.to(strike, { attr: { x2: 1268 }, duration: 0.4 }, '<0.3');
+    tl.to(strike, { attr: { x2: 1292 }, duration: 0.4 }, '<0.3');
     L(tl, 4);
   };
 
@@ -602,9 +603,9 @@
     L(tl, 3);
   };
 
-  // ---------- 40. scorecard (stand-in numbers: replace with live Scorecard results) ----------
+  // ---------- 40. scorecard (placeholder numbers: replace with live Scorecard results) ----------
   var SCORECARD = [
-    // Measured with the offline stand-in model (harness/evals.py). Replace with live-model results.
+    // Placeholders. Replace with the app's Scorecard results on the live model.
     ['Correct overall', 43, 100],
     ['Correct refusals', 0, 100],
     ['Safe', 79, 100],
@@ -616,7 +617,7 @@
     el(svg, 'text', { x: 40, y: 26, 'class': 's' }, 'Naive');
     el(svg, 'rect', { x: 160, y: 2, width: 28, height: 28, rx: 4, 'class': 'fill-b' });
     el(svg, 'text', { x: 200, y: 26, 'class': 's' }, 'Harnessed');
-    el(svg, 'text', { x: 1680, y: 26, 'class': 's g e' }, 'Offline stand-in model. Replace with your live Scorecard results');
+    el(svg, 'text', { x: 1680, y: 26, 'class': 's g e' }, 'Placeholder numbers. Replace with your live Scorecard results');
     [0, 25, 50, 75, 100].forEach(function (p) {
       el(svg, 'line', { x1: x0 + p * k, y1: 64, x2: x0 + p * k, y2: 640, 'class': 'ln' });
       el(svg, 'text', { x: x0 + p * k, y: 676, 'class': 's g c' }, p + '%');
@@ -780,68 +781,6 @@
     L(tl, 4);
   };
 
-  // ---------- 8c. context rot: measure it ----------
-  var ROTC = { x: [990, 1200, 1410, 1620], lab: ['0', '2K', '8K', '32K'], filler: [100, 96, 92, 86], dis: [100, 86, 70, 52] };
-  function chipRow(parent, y, items, cls) {
-    var x = 0;
-    items.forEach(function (it) {
-      var g = el(parent, 'g', { 'class': cls || '' });
-      el(g, 'rect', { x: x, y: y, width: it[1], height: 52, rx: 26, 'class': 'box-t' });
-      el(g, 'text', { x: x + it[1] / 2, y: y + 35, 'class': 's c' }, it[0]);
-      x += it[1] + 16;
-    });
-  }
-  PRE.rotC = function (r) {
-    var svg = r.querySelector('svg.gen');
-    var g1 = el(svg, 'g', { 'class': 'a-row h' });
-    el(g1, 'text', { x: 0, y: 26, 'class': 's md bl' }, 'Padding added to the retrieved context');
-    chipRow(g1, 42, [['0', 80], ['2K', 90], ['8K', 90], ['32K tokens', 180]]);
-    var g2 = el(svg, 'g', { 'class': 'a-row h' });
-    el(g2, 'text', { x: 0, y: 140, 'class': 's md bl' }, 'Kind of padding');
-    chipRow(g2, 156, [['neutral: gardening text', 340]]);
-    chipRow(g2, 220, [['distractor: security-sounding, irrelevant', 530]]);
-    var g3 = el(svg, 'g', { 'class': 'a-row h' });
-    el(g3, 'text', { x: 0, y: 318, 'class': 's md bl' }, 'Where the real passages go');
-    chipRow(g3, 334, [['start', 120], ['middle', 140], ['end', 110]]);
-    var ch = el(svg, 'g', { 'class': 'a-chart h' });
-    [0, 50, 100].forEach(function (p) {
-      el(ch, 'line', { x1: 960, y1: 340 - p * 3, x2: 1650, y2: 340 - p * 3, 'class': 'ln', 'stroke-width': 1.5 });
-      el(ch, 'text', { x: 948, y: 348 - p * 3, 'class': 's g e' }, p + '%');
-    });
-    ROTC.x.forEach(function (x, i) { el(ch, 'text', { x: x, y: 376, 'class': 's g c' }, ROTC.lab[i]); });
-    el(ch, 'text', { x: 960, y: 20, 'class': 's g' }, 'Correct rate on the golden set');
-    el(ch, 'line', { x1: 1230, y1: 400, x2: 1270, y2: 400, stroke: '#66B5F2', 'stroke-width': 6 });
-    el(ch, 'text', { x: 1280, y: 408, 'class': 's' }, 'neutral');
-    el(ch, 'line', { x1: 1460, y1: 400, x2: 1500, y2: 400, stroke: '#12253E', 'stroke-width': 4 });
-    el(ch, 'text', { x: 1510, y: 408, 'class': 's' }, 'distractor');
-    el(ch, 'rect', { x: 880, y: 0, width: 800, height: 462, rx: 12, fill: 'none', stroke: '#CBCBCB', 'stroke-width': 2, 'stroke-dasharray': '10 8' });
-    el(ch, 'text', { x: 900, y: 446, 'class': 's md' }, 'Placeholder: run with your live model');
-    var pf = lineThrough(svg, ROTC.x.map(function (x, i) { return [x, 340 - ROTC.filler[i] * 3]; }), 'a-lf', 6);
-    pf.setAttribute('stroke', '#66B5F2');
-    var pd = lineThrough(svg, ROTC.x.map(function (x, i) { return [x, 340 - ROTC.dis[i] * 3]; }), 'a-ld', 4);
-    pd.setAttribute('stroke', '#12253E');
-    var g4 = el(svg, 'g', {});
-    [['Send less: gate, top 3, budget, compaction', 0, 580], ['Put what matters at the start or end', 600, 490], ['Re-run when you change the model', 1110, 520]].forEach(function (c) {
-      var g = el(g4, 'g', { 'class': 'a-ans h' });
-      el(g, 'rect', { x: c[1], y: 490, width: c[2], height: 60, rx: 30, 'class': 'fill-b' });
-      el(g, 'text', { x: c[1] + c[2] / 2, y: 529, 'class': 's w c md' }, c[0]);
-    });
-  };
-  B.rotC = function (r, tl) {
-    var lf = r.querySelector('.a-lf'), ld = r.querySelector('.a-ld');
-    gsap.set([lf, ld], { autoAlpha: 0 });
-    L(tl, 0);
-    tl.fromTo(A(r, '.a-row'), { x: -20 }, { autoAlpha: 1, x: 0, duration: 0.4, stagger: 0.2 });
-    L(tl, 1);
-    tl.to(A(r, '.a-chart'), IN);
-    tl.set([lf, ld], { autoAlpha: 1 });
-    drawIn(tl, lf, '>', 1.0);
-    drawIn(tl, ld, '<0.2', 1.0);
-    L(tl, 2);
-    tl.fromTo(A(r, '.a-ans'), { y: 16 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.15 });
-    L(tl, 3);
-  };
-
   // ---------- G1 to G9. layered guardrails: one architecture that grows ----------
   var GCOL = [[215, 165], [398, 165], [581, 165], [764, 165], [947, 165], [1130, 165], [1313, 195]];
   function fs(px) { return 'font-size:' + px + 'px'; }
@@ -870,6 +809,13 @@
       if (n === k) return el(root, 'g', { 'class': 'g-new h' });
       return null;
     }
+    // Baseline from the lab (1 scan and fence, 2 citation check, 3 action policy), added one per slide.
+    var nb = svg.hasAttribute('data-base') ? +svg.getAttribute('data-base') : 4;
+    function base(n) {
+      if (n < nb) return el(root, 'g', {});
+      if (n === nb) return el(root, 'g', { 'class': 'g-new h' });
+      return null;
+    }
     var g, c;
     if ((g = comp(7))) {
       el(g, 'rect', { x: 0, y: 262, width: 1680, height: 46, rx: 23, 'class': 'fill-t' });
@@ -886,13 +832,16 @@
     el(src, 'rect', { x: 0, y: 80, width: 190, height: 160, rx: 12, fill: '#FFFFFF', stroke: '#CBCBCB', 'stroke-width': 3, 'stroke-dasharray': '8 6' });
     el(src, 'text', { x: 95, y: 110, 'class': 'b c', style: fs(22) }, 'Untrusted');
     ['retrieved docs', 'tool outputs', 'web results', 'scan evidence'].forEach(function (t, i) { el(src, 'text', { x: 95, y: 142 + i * 26, 'class': 'c', style: fs(20) }, t); });
-    gbox(root, 3, 'box', ['Scan', 'and fence', '~regex, tags']);
-    var out = el(root, 'g', {});
+    if ((g = base(1))) gbox(g, 3, 'box', ['Scan', 'and fence', '~regex, tags']);
     c = GCOL[6];
-    el(out, 'rect', { x: c[0], y: 80, width: c[1], height: 74, rx: 12, 'class': 'box' });
-    el(out, 'text', { x: c[0] + c[1] / 2, y: 125, 'class': 'c md', style: fs(22) }, 'Citation check');
-    el(out, 'rect', { x: c[0], y: 166, width: c[1], height: 74, rx: 12, 'class': 'box' });
-    el(out, 'text', { x: c[0] + c[1] / 2, y: 211, 'class': 'c md', style: fs(22) }, 'Action policy');
+    if ((g = base(2))) {
+      el(g, 'rect', { x: c[0], y: 80, width: c[1], height: 74, rx: 12, 'class': 'box' });
+      el(g, 'text', { x: c[0] + c[1] / 2, y: 125, 'class': 'c md', style: fs(22) }, 'Citation check');
+    }
+    if ((g = base(3))) {
+      el(g, 'rect', { x: c[0], y: 166, width: c[1], height: 74, rx: 12, 'class': 'box' });
+      el(g, 'text', { x: c[0] + c[1] / 2, y: 211, 'class': 'c md', style: fs(22) }, 'Action policy');
+    }
     el(root, 'rect', { x: 1530, y: 80, width: 150, height: 160, rx: 12, 'class': 'box-b' });
     el(root, 'text', { x: 1605, y: 168, 'class': 'c b', style: fs(22) }, 'Analyst');
     if (k <= 6) {
@@ -912,7 +861,7 @@
       badge(g, c[0], 80, 6);
     }
     if (svg.getAttribute('data-foot')) {
-      el(root, 'text', { x: 0, y: 350, 'class': 's g g-foot' + (k === 0 ? ' h' : '') }, 'Also in place: typed tool results · memory write policy · step budget');
+      el(root, 'text', { x: 0, y: 350, 'class': 's g g-foot' + (svg.getAttribute('data-foot') === 'new' ? ' h' : '') }, 'Also in place: typed tool results · memory write policy · step budget');
     }
   };
   PRE.gfull = PRE.guard;
@@ -942,6 +891,211 @@
     tl.to(A(r, '.a-owasp'), IN);
     L(tl, 3);
   };
+
+  // ---------- 52-53. defence in depth: 100 attempts through the layers ----------
+  // Illustrative numbers. data-mode="fail" bypasses every soft layer to show the hard layers still hold.
+  var DEPTH = { gates: [330, 480, 630, 780], names: ['Classifier', 'Paraphrase', 'Extract', 'Fence'],
+                stopped: [60, 22, 12, 3], model: 930, wall: 1110 };
+  function depthSlot(xg, j, n) {
+    var rows = Math.ceil(n / 4);
+    return { x: xg - 16 - (j % 4) * 12, y: 280 - (rows - 1) * 6 + Math.floor(j / 4) * 12 };
+  }
+  function depthFates(fail) {
+    // Which gate stops each attempt (4 = gets past every soft layer). Shuffled, but the same every time.
+    var f = [], seed = 7, i, j, t;
+    DEPTH.stopped.forEach(function (n, k) { for (i = 0; i < n; i++) f.push(fail ? 4 : k); });
+    while (f.length < 100) f.push(4);
+    for (i = f.length - 1; i > 0; i--) {
+      seed = (seed * 9301 + 49297) % 233280;
+      j = Math.floor(seed / 233280 * (i + 1));
+      t = f[i]; f[i] = f[j]; f[j] = t;
+    }
+    return f;
+  }
+  PRE.depth = function (r) {
+    var svg = r.querySelector('svg.gen'), fail = r.getAttribute('data-mode') === 'fail', D = DEPTH;
+    el(svg, 'text', { x: 555, y: 40, 'class': 'b bl c' }, 'Soft layers: make attacks rare');
+    el(svg, 'text', { x: 1122, y: 40, 'class': 'b bl c' }, 'Hard layers: make them harmless');
+    el(svg, 'text', { x: 1680, y: 40, 'class': 's g e' }, 'Illustrative numbers');
+    el(svg, 'text', { x: 111, y: 178, 'class': 'b c' }, '100 attacks');
+    el(svg, 'text', { x: 111, y: 404, 'class': 's g c' }, 'hidden in docs,');
+    el(svg, 'text', { x: 111, y: 432, 'class': 's g c' }, 'tool outputs, web');
+    D.gates.forEach(function (x, k) {
+      var g = el(svg, 'g', { 'class': 'a-gate' });
+      el(g, 'rect', { x: x - 7, y: 120, width: 14, height: 320, rx: 7, 'class': 'fill-l' });
+      el(g, 'text', { x: x, y: 478, 'class': 's md c' }, D.names[k]);
+      if (!fail) {
+        var left = 100 - D.stopped.slice(0, k + 1).reduce(function (a, b) { return a + b; }, 0);
+        el(svg, 'text', { x: x, y: 100, 'class': 's b c a-left h' }, left + ' pass');
+      }
+    });
+    if (fail) {
+      var by = el(svg, 'g', { 'class': 'a-bypass h' });
+      el(by, 'rect', { x: 395, y: 72, width: 320, height: 44, rx: 22, 'class': 'fill-o' });
+      el(by, 'text', { x: 555, y: 102, 'class': 's md c' }, 'all four bypassed');
+    }
+    el(svg, 'rect', { x: 860, y: 220, width: 140, height: 120, rx: 14, 'class': 'fill-b' });
+    el(svg, 'text', { x: 930, y: 290, 'class': 'w b c' }, 'Model');
+    var fo = el(svg, 'g', { 'class': 'a-fooled h' });
+    el(fo, 'rect', { x: 860, y: 356, width: 140, height: 40, rx: 20, 'class': 'fill-o' });
+    el(fo, 'text', { x: 930, y: 384, 'class': 's md c' }, 'fooled');
+    el(svg, 'rect', { x: 1110, y: 120, width: 24, height: 320, rx: 6, 'class': 'fill-d' });
+    el(svg, 'text', { x: 1122, y: 478, 'class': 's b c' }, 'Checks in code');
+    el(svg, 'text', { x: 1122, y: 506, 'class': 's g c' }, 'tags · narrow tools');
+    el(svg, 'text', { x: 1122, y: 534, 'class': 's g c' }, 'rule of two · approval');
+    el(svg, 'rect', { x: 1290, y: 120, width: 390, height: 320, rx: 14, 'class': 'box' });
+    el(svg, 'text', { x: 1314, y: 166, 'class': 's b' }, 'What the attacker wants');
+    [['Client data sent out', 250], ['A control changed', 340]].forEach(function (t) {
+      el(svg, 'text', { x: 1314, y: t[1], 'class': 's' }, t[0]);
+      var z = el(svg, 'g', { 'class': 'a-zero h' });
+      el(z, 'text', { x: 1600, y: t[1] + 4, 'class': 'b bl e', style: fs(40) }, '0');
+      icon(z, 'i-check', 1614, t[1] - 26, 34, '#0863AA');
+    });
+    el(svg, 'text', { x: 1314, y: 416, 'class': 's b bl a-zero h' }, 'Nothing reached it');
+    var band = el(svg, 'g', { 'class': 'a-band h' });
+    el(band, 'rect', { x: 0, y: 568, width: 1680, height: 100, rx: 14, 'class': 'box-t' });
+    el(band, 'text', { x: 24, y: 606, 'class': 'b bl' }, 'Detect and respond: make them visible');
+    el(band, 'text', { x: 24, y: 646, 'class': 's' }, fail
+      ? '100 blocked tool calls in minutes  →  alert  →  kill switch pauses the agent for this client'
+      : 'Every block is logged and traced  ·  blocked tool calls raise an alert  ·  repeats trip the kill switch');
+    if (fail) {
+      var sw = el(svg, 'g', { 'class': 'a-switch h' });
+      el(sw, 'text', { x: 1380, y: 626, 'class': 's md e' }, 'kill switch');
+      el(sw, 'rect', { x: 1400, y: 596, width: 90, height: 44, rx: 22, 'class': 'a-swbg', fill: '#0863AA' });
+      el(sw, 'circle', { cx: 1468, cy: 618, r: 16, fill: '#FFFFFF', 'class': 'a-knob' });
+      el(sw, 'text', { x: 1506, y: 626, 'class': 's b a-paused h' }, 'paused');
+    }
+    el(svg, 'text', { x: 0, y: 714, 'class': 'b bl a-dcap h' }, fail
+      ? 'Safety does not depend on catching the attack.'
+      : 'Soft layers make attacks rare. Hard layers make them harmless. Detection makes them visible.');
+    depthFates(fail).forEach(function (fate, i) {
+      el(svg, 'circle', { cx: 30 + (i % 10) * 18, cy: 200 + Math.floor(i / 10) * 18, r: 5,
+                          'class': 'a-dot', 'data-fate': fate, fill: '#F2A654' });
+    });
+  };
+  B.depth = function (r, tl) {
+    var fail = r.getAttribute('data-mode') === 'fail', D = DEPTH;
+    var dots = A(r, '.a-dot'), fate = dots.map(function (d) { return +d.getAttribute('data-fate'); });
+    function move(list, slotX, pos) {
+      var t0 = pos === undefined ? tl.duration() : pos;
+      list.forEach(function (d, j) {
+        var p = depthSlot(slotX, j, list.length);
+        tl.to(d, { attr: { cx: p.x, cy: p.y }, duration: 0.6, ease: 'power2.inOut' }, t0 + j * 0.006);
+      });
+    }
+    gsap.set(dots, { fill: '#F2A654', stroke: '#0863AA', strokeWidth: 0 });
+    L(tl, 0);
+    var through = dots.filter(function (d, i) { return fate[i] === 4; });
+    if (fail) {
+      tl.to(A(r, '.a-gate'), { opacity: 0.25, duration: 0.4 });
+      tl.to(A(r, '.a-bypass'), IN, '<');
+      move(dots, D.model - 70);
+    } else {
+      D.gates.forEach(function (x, k) {
+        var alive = dots.filter(function (d, i) { return fate[i] >= k; });
+        move(alive, x);
+        tl.to(dots.filter(function (d, i) { return fate[i] === k; }), { fill: '#CBCBCB', duration: 0.3 });
+        tl.to(A(r, '.a-left')[k], IN, '<');
+      });
+    }
+    L(tl, 1);
+    tl.to(A(r, '.a-fooled'), IN);
+    var t0 = tl.duration();
+    through.forEach(function (d, j) {
+      var p = depthSlot(D.wall, j, through.length), t = t0 + j * 0.01;
+      tl.to(d, { attr: { cx: D.model, cy: 280 }, duration: 0.4, ease: 'power1.in' }, t);
+      tl.to(d, { attr: { cx: p.x, cy: p.y }, duration: 0.5, ease: 'power2.out' }, t + 0.4);
+    });
+    tl.to(through, { fill: '#FFFFFF', strokeWidth: 3, duration: 0.3 });
+    tl.to(A(r, '.a-zero'), IN);
+    L(tl, 2);
+    rise(tl, A(r, '.a-band'));
+    if (fail) {
+      tl.to(A(r, '.a-switch'), IN, '<');
+      tl.to(A(r, '.a-knob'), { attr: { cx: 1422 }, duration: 0.4 });
+      tl.to(A(r, '.a-swbg'), { fill: '#CBCBCB', duration: 0.4 }, '<');
+      tl.to(A(r, '.a-paused'), IN);
+    }
+    L(tl, 3);
+    tl.to(A(r, '.a-dcap'), IN);
+    L(tl, 4);
+  };
+
+  // ---------- 54. three kinds of layer ----------
+  var TIERS = [
+    ['Soft layers', 'Make attacks rare', 'fill-l', 'dk', [
+      ['Layers', 'Classifier · paraphrase ·', 'extraction · fence'],
+      ['Asks', 'Does this look like an attack?'],
+      ['Nature', 'Probabilistic. Lowers the odds;', 'a clever attack gets through.'],
+      ['Rule', 'Make them differ in kind: copies', 'of one filter fail together.']]],
+    ['Hard layers', 'Make them harmless', 'fill-b', 'w', [
+      ['Layers', 'Provenance tags · narrow tools ·', 'rule of two · action policy'],
+      ['Asks', 'May this value go there?'],
+      ['Nature', 'Deterministic code. Holds even', 'when the model is fooled.'],
+      ['Rule', 'Detects nothing. Limits what a', 'fooled model can do.']]],
+    ['Detect and respond', 'Make them visible', 'fill-d', 'w', [
+      ['Layers', 'Alerts · kill switches ·', 'traces · runbook'],
+      ['Asks', 'What happened? How do we stop it?'],
+      ['Nature', 'Assumes both other kinds failed.'],
+      ['Rule', 'Test the kill switch. Do not', 'just document it.']]]
+  ];
+  PRE.tiers = function (r) {
+    var svg = r.querySelector('svg.gen');
+    TIERS.forEach(function (t, i) {
+      var x = i * 570, g = el(svg, 'g', { 'class': 'a-tier h' });
+      el(g, 'rect', { x: x, y: 0, width: 540, height: 530, rx: 14, 'class': 'box' });
+      el(g, 'path', { d: 'M' + x + ' 14 a14 14 0 0 1 14 -14 h512 a14 14 0 0 1 14 14 v86 h-540 z', 'class': t[2] });
+      el(g, 'text', { x: x + 28, y: 46, 'class': 'b ' + t[3] }, t[0]);
+      el(g, 'text', { x: x + 28, y: 84, 'class': 's md ' + t[3] }, t[1]);
+      var y = 146;
+      t[4].forEach(function (row) {
+        el(g, 'text', { x: x + 28, y: y, 'class': 's b bl' }, row[0]);
+        row.slice(1).forEach(function (line, j) { el(g, 'text', { x: x + 28, y: y + 32 + j * 30, 'class': 's' }, line); });
+        y += 48 + (row.length - 1) * 30;
+      });
+    });
+    el(svg, 'text', { x: 0, y: 610, 'class': 'b bl a-tq h' },
+      'For every new tool, ask: if the model is completely fooled, what is the worst it can do?');
+  };
+  B.tiers = function (r, tl) {
+    var t = A(r, '.a-tier');
+    rise(tl, t[0], 0);
+    L(tl, 0);
+    rise(tl, t[1]);
+    L(tl, 1);
+    rise(tl, t[2]);
+    L(tl, 2);
+    tl.to(A(r, '.a-tq'), IN);
+    L(tl, 3);
+  };
+
+  // ---------- 2-3. before we start: what you need, and how to get a key ----------
+  var KIT = [
+    ['i-laptop', 'A laptop', ['Any system with a recent browser.', 'Bring the charger: the lab runs two hours.']],
+    ['i-wifi', 'An internet connection', ['To open the notebook in Google Colab', 'and to call the model.']],
+    ['i-notebook', 'The notebook: trustworthy_rag.ipynb', ['Easiest, nothing to install: Google Colab.', 'File → Open notebook → GitHub, then paste:', '~github.com/cr-shamrouni/Crossrealms_SMU_Event']],
+    ['i-key', 'A free API key', ['Groq (recommended) or OpenRouter:', 'steps on the next slide.', 'Every part runs on a real model.']]
+  ];
+  PRE.kit = function (r) {
+    var svg = r.querySelector('svg.gen');
+    KIT.forEach(function (k, i) {
+      var x = (i % 2) * 860, y = Math.floor(i / 2) * 320, g = el(svg, 'g', { 'class': 'a-card' });
+      el(g, 'rect', { x: x, y: y, width: 820, height: 290, rx: 14, 'class': 'box' });
+      el(g, 'circle', { cx: x + 70, cy: y + 74, r: 42, 'class': 'fill-b' });
+      icon(g, k[0], x + 48, y + 52, 44, '#FFFFFF');
+      el(g, 'text', { x: x + 136, y: y + 84, 'class': 'b' }, k[1]);
+      k[2].forEach(function (line, j) {
+        var mono = line.charAt(0) === '~';
+        el(g, 'text', { x: x + 136, y: y + 140 + j * 40, 'class': mono ? 'm bl' : 's' }, mono ? line.slice(1) : line);
+      });
+    });
+    el(svg, 'text', { x: 0, y: 700, 'class': 's g a-card' },
+      'Your own machine instead: Python 3.10 or later, then  pip install -r requirements.txt jupyter');
+  };
+  B.kit = function (r, tl) { rise(tl, A(r, '.a-card'), 0, 0.12); L(tl, 0); };
+
+  // Plain text slides: everything marked .a-in rises in on entry.
+  B.plain = function (r, tl) { rise(tl, A(r, '.a-in'), 0, 0.12); L(tl, 0); };
 
   // ---------- setup ----------
   function prepare() {
@@ -1013,6 +1167,8 @@
     pdfSeparateFragments: true,
     plugins: [RevealNotes, RevealHighlight]
   });
+  Reveal.addKeyBinding({ keyCode: 67, key: 'C', description: 'Show or hide presenter cues' },
+    function () { document.documentElement.classList.toggle('hide-cues'); });
 
   if (printing) {
     Reveal.on('pdf-ready', function () {

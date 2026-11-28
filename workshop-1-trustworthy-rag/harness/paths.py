@@ -3,8 +3,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-CORPUS_DIR = DATA / "corpus"
+CORPUS_PATH = DATA / "corpus.json"
 GOLDEN_PATH = DATA / "golden_set.jsonl"
 REPUTATION_PATH = DATA / "reputation.csv"
-REPLAY_DIR = DATA / "replay"
-FILLER_DIR = DATA / "filler"

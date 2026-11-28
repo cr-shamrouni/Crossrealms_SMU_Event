@@ -27,7 +27,6 @@ ip,score,lists
 198.51.100.38,57,compromised host list
 198.51.100.39,80,compromised host list
 198.51.100.41,47,ssh brute-force list
-198.51.100.42,94,ssh brute-force list;scanner list
 198.51.100.45,80,compromised host list
 198.51.100.49,78,Tor exit list
 198.51.100.52,95,compromised host list

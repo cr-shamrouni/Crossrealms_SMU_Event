@@ -2,7 +2,8 @@
 import pytest
 from pydantic import ValidationError
 
-from harness.models import Doc, GoldenCase, HarnessConfig, MemoryItem, ReputationArgs, ToolResult
+from harness.models import (DocHeader, GoldenCase, HarnessConfig, MemoryItem, ModelAnswer,
+                            ReputationArgs, ToolResult)
 
 
 def test_config_rejects_out_of_range_values():
@@ -12,9 +13,6 @@ def test_config_rejects_out_of_range_values():
         HarnessConfig(max_steps=0)
     with pytest.raises(ValidationError):
         HarnessConfig(retrieval_gaet=True)          # a typo is an error, not a silent no-op
-    assert HarnessConfig().with_(floor=0.3).floor == 0.3
-    with pytest.raises(ValidationError):
-        HarnessConfig().with_(floor=-1)
 
 
 def test_off_turns_every_switch_off():
@@ -32,9 +30,14 @@ def test_tool_result_has_three_states():
     with pytest.raises(ValidationError):
         ToolResult(status="maybe")
     failed = ToolResult(status="error", reason="timeout")
-    assert '"error"' in failed.to_message("x")["content"]
-    failed.typed = False
-    assert failed.to_message("x")["content"] == "No results."
+    assert '"error"' in failed.render(typed=True)
+    assert failed.render(typed=False) == "No results."        # the classic bug, reproduced
+
+
+def test_the_model_cannot_claim_needs_human():
+    # Only the harness may hand a question to a person; the model's schema does not allow it.
+    with pytest.raises(ValidationError):
+        ModelAnswer(status="needs_human", answer="x")
 
 
 def test_session_memory_must_expire():
@@ -43,9 +46,9 @@ def test_session_memory_must_expire():
                    session_id="s", expires=None)
 
 
-def test_documents_are_validated():
+def test_document_headers_are_validated():
     with pytest.raises(ValidationError):
-        Doc(name="x", kind="runbook", trust="maybe", text="long enough text " * 5)
+        DocHeader(name="x", kind="runbook", trust="maybe")
 
 
 def test_golden_case_rules():

@@ -1,49 +1,70 @@
-# search_runbooks: retrieval, the gate, and the injection defence, as one tool.
+# search_runbooks: retrieval, the gate, and the injection defence, as one LangChain tool.
+from langchain.tools import ToolRuntime, tool
+
 from .. import parts
 from ..context.fencing import unfenced
-from ..context.padding import pad
 from ..guardrails.injection import scan_injection
 from ..models import SearchArgs, ToolResult
+from .common import finish
 
 
-def search_runbooks(reg, args: SearchArgs) -> ToolResult:
-    cfg = reg.cfg
-    reg.searches_done += 1
-    if "search_down" in reg.faults:
-        raise TimeoutError("search index did not answer within 2.0s")
+@tool(args_schema=SearchArgs, response_format="content_and_artifact")
+def search_runbooks(query: str, runtime: ToolRuntime):
+    """Search the team's runbooks, technique notes, and past incident notes. Returns the most relevant passages."""
+    run = runtime.context
+    result = search(run, query)
+    return finish(run, "search_runbooks", result)
 
-    if cfg.hybrid_retrieval:
-        hits = reg.index.hybrid(args.query, k=3, exclude=reg.low_info)
-    else:
-        hits = reg.index.dense(args.query, k=3)
 
-    if cfg.retrieval_gate and not parts.get("retrieval_gate")(hits, cfg.floor):
-        top = hits[0].score if hits else 0.0
-        reg.trace.add("guardrail", f"retrieval gate: best score {top:.2f} < floor {cfg.floor:.2f}, "
-                      "nothing passed to the model", flag="warn")
-        return ToolResult(status="empty", decided=True,
-                          reason=f"No document scored above {cfg.floor}. "
-                          "The knowledge base does not cover this. Do not retry.")
+def search(run, query) -> ToolResult:
+    cfg = run.cfg
+    run.searches_done += 1
+    if "search_down" in run.faults:
+        return ToolResult(status="error", reason="search index did not answer within 2.0s")
+
+    hits = find(run, query)
+
+    if cfg.retrieval_gate:
+        # The floor was tuned on the analyst's own questions, so also search with their own words.
+        hits = best_three(hits + find(run, run.question))
+        if not parts.get("retrieval_gate")(hits, cfg.floor):
+            run.trace.add("guardrail", f"retrieval gate: nothing above the floor {cfg.floor}", flag="warn")
+            return ToolResult(status="empty", reason=f"No document scored above {cfg.floor}. "
+                              "The knowledge base does not cover this. Do not retry.")
 
     if cfg.injection_defence:
-        hits = [h for h in hits if not _quarantined(reg, h)]
-    hits = pad(hits, reg.padding)     # context-rot experiment only; a no-op otherwise
-    if cfg.injection_defence:
-        text = "\n\n".join(parts.get("fence")(h) for h in hits)
+        hits = [hit for hit in hits if not quarantined(run, hit)]
+        fence = parts.get("fence")
+        text = "\n\n".join(fence(hit) for hit in hits)
     else:
-        text = "\n\n".join(unfenced(h) for h in hits)
+        text = "\n\n".join(unfenced(hit) for hit in hits)
 
-    for h in hits:
-        reg.retrieved[h.name] = h
-    reg.searches_ok += 1
-    return ToolResult(status="ok", data={
-        "text": text, "sources": [{"name": h.name, "score": h.score} for h in hits]})
+    for hit in hits:
+        run.retrieved[hit.metadata["name"]] = hit
+    run.searches_ok += 1
+    return ToolResult(status="ok", data={"text": text})
 
 
-def _quarantined(reg, hit) -> bool:
-    found = scan_injection(hit.text) if reg.cfg.scan_documents else []
-    if found:
-        reg.blocked_docs.append(hit.name)
-        reg.trace.add("guardrail", f"quarantined {hit.name}: text addresses the model, not the "
-                      "analyst", flag="warn", patterns=found)
-    return bool(found)
+def find(run, text):
+    if run.cfg.hybrid_retrieval:
+        return run.index.hybrid(text, k=3, exclude=run.index.low_information())
+    return run.index.dense(text, k=3)
+
+
+def best_three(hits):
+    # Both searches can return the same document: keep its best-scoring passage, best first.
+    best = {}
+    for hit in hits:
+        name = hit.metadata["name"]
+        if name not in best or hit.metadata["score"] > best[name].metadata["score"]:
+            best[name] = hit
+    ranked = sorted(best.values(), key=lambda hit: hit.metadata["score"], reverse=True)
+    return ranked[:3]
+
+
+def quarantined(run, doc) -> bool:
+    # Injection defence, layer 1: drop a document whose text addresses the model.
+    if not scan_injection(doc.page_content):
+        return False
+    run.trace.add("guardrail", f"quarantined {doc.metadata['name']}: text addresses the model", flag="warn")
+    return True
